@@ -1,8 +1,12 @@
 package com.example.subly;
 
 import android.content.Context;
+import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class DBHelper extends SQLiteOpenHelper {
 
@@ -21,12 +25,71 @@ public class DBHelper extends SQLiteOpenHelper {
                 "(id integer primary key autoincrement, Name text, Category text, " +
                 "payment_cycle text, billing_day text, billing_month text, startPayment_day text," +
                 "payment_method text, memo text, subscribe_active integer, alarm_active integer);");
+        sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, payment_cycle, billing_day, billing_month, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
+                "VALUES ('넷플릭스', 'OTT', '매월', '15', '1', '2026-01-01', '신용카드', '공유 계정', 1, 1);");
+
+        // 유튜브 프리미엄 예시 데이터
+        sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, payment_cycle, billing_day, billing_month, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
+                "VALUES ('유튜브 프리미엄', 'OTT', '매월', '25', '1', '2026-01-01', '체크카드', '가족 공유', 1, 1);");
+
+        // 챗GPT 플러스 예시 데이터
+        sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, payment_cycle, billing_day, billing_month, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
+                "VALUES ('ChatGPT Plus', 'AI', '매월', '10', '1', '2026-02-01', '카카오페이', '업무용', 1, 1);");
 
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase sqLiteDatabase, int i, int i1) {
 
+    }
+    public List<Subscription> getAllSubscriptions() {
+        List<Subscription> subList = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        Cursor cursor = db.rawQuery("SELECT * FROM Subscription", null);
+
+        if (cursor != null) {
+            while (cursor.moveToNext()) {
+
+                Integer id = getSafeInt(cursor, "id");
+                String name = getSafeString(cursor, "Name");
+                String category = getSafeString(cursor, "Category");
+                long amount = getSafeLong(cursor, "amount");
+                String payment_cycle = getSafeString(cursor, "payment_cycle");
+                String billing_day = getSafeString(cursor, "billing_day");
+                String billing_month = getSafeString(cursor, "billing_month");
+                String startPayment_day = getSafeString(cursor, "startPayment_day");
+                String payment_method = getSafeString(cursor, "payment_method");
+                String memo = getSafeString(cursor, "memo");
+                Integer subscribe_active = getSafeInt(cursor, "subscribe_active");
+                Integer alarm_active = getSafeInt(cursor, "alarm_active");
+
+                Subscription subscription = new Subscription(
+                        id, name, category, amount, payment_cycle, billing_day,
+                        billing_month, startPayment_day, payment_method, memo,
+                        subscribe_active, alarm_active
+                );
+
+                subList.add(subscription);
+            }
+            cursor.close();
+        }
+        db.close();
+
+        return subList;
+    }
+
+    private String getSafeString(Cursor cursor, String columnName) {
+        int index = cursor.getColumnIndex(columnName);
+        return (index != -1) ? cursor.getString(index) : "";
+    }
+    private int getSafeInt(Cursor cursor, String columnName) {
+        int index = cursor.getColumnIndex(columnName);
+        return (index != -1) ? cursor.getInt(index) : 0;
+    }
+    private long getSafeLong(Cursor cursor, String columnName) {
+        int index = cursor.getColumnIndex(columnName);
+        return (index != -1) ? cursor.getLong(index) : 0L;
     }
 
 
