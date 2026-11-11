@@ -7,18 +7,37 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+import androidx.fragment.app.FragmentTransaction;
 
 public class MainActivity extends AppCompatActivity {
 
-    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right,systemBars.bottom);
             return insets;
         });
+        if (savedInstanceState == null) {
+            replaceFragment(new HomeFragment(), "home");
+        }
+        findViewById(R.id.homeBtn).setOnClickListener(v -> replaceFragment(new HomeFragment(),"home"));
+        findViewById(R.id.calendarBtn).setOnClickListener(v -> replaceFragment(new CalendarFragment(),"calendar"));
+        findViewById(R.id.analyzeBtn).setOnClickListener(v -> replaceFragment(new AnalyzeFragment(),"analyze"));
+        findViewById(R.id.addSubBtn).setOnClickListener(v -> replaceFragment(new AddSubFragment(),"addsub"));
+        findViewById(R.id.settingBtn).setOnClickListener(v -> replaceFragment(new SettingFragment(),"setting"));
+
+
+    }
+
+    private void replaceFragment(Fragment fragment, String tag) {
+        FragmentManager manager = getSupportFragmentManager();
+        FragmentTransaction ft = manager.beginTransaction();
+        ft.replace(R.id.frame_container,fragment,tag);
+        ft.commitAllowingStateLoss();
     }
 }
