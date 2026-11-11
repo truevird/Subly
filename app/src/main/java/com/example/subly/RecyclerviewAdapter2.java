@@ -32,7 +32,10 @@ public class RecyclerviewAdapter2 extends RecyclerView.Adapter<RecyclerviewAdapt
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Subscription item = mData.get(position);
-        ;
+        holder.name.setText(item.getName());
+        holder.cycle.setText(String.valueOf("-"+item.getPaymentCycle()+String.valueOf(item.getBillingDay())));
+        holder.cycle2.setText(String.valueOf(item.getBillingDay()));
+        holder.amount.setText(String.valueOf(item.getAmount())+"원");
     }
 
     @Override
@@ -46,11 +49,17 @@ public class RecyclerviewAdapter2 extends RecyclerView.Adapter<RecyclerviewAdapt
         void onItemClick(View view, int position);
     }
     public class ViewHolder extends RecyclerView.ViewHolder{
-        TextView dday;
+        TextView name;
+        TextView cycle;
+        TextView cycle2;
+        TextView amount;
         ImageView alarm2;
         public ViewHolder(View itemView){
             super(itemView);
-            dday = itemView.findViewById(R.id.rv2_dday);
+            name = itemView.findViewById(R.id.name2);
+            cycle = itemView.findViewById(R.id.payday);
+            cycle2 = itemView.findViewById(R.id.payday2);
+            amount = itemView.findViewById(R.id.amount2);
             itemView.setOnClickListener(v -> {
                 if(mClickListener != null)mClickListener.onItemClick(v,getAdapterPosition());
             });

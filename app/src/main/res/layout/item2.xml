@@ -17,6 +17,7 @@
         android:layout_gravity="center"
         android:layout_weight="3">
         <TextView
+            android:id="@+id/name2"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="NETFLIX//구독명"></TextView>
@@ -25,10 +26,12 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal">
             <TextView
+                android:id="@+id/amount2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="4,900원//가격"></TextView>
             <TextView
+                android:id="@+id/payday"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="*매달 1일//결제주기"></TextView>
@@ -43,10 +46,10 @@
         android:layout_gravity="center"
         android:layout_weight="1">
         <TextView
-            android:id="@+id/rv2_dday"
+            android:id="@+id/payday2"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="15일//결제일"></TextView>
+            android:text="1일//결제일"></TextView>
 
 
     </LinearLayout>
