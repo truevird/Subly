@@ -11,12 +11,19 @@ public class Subscription {
         private long amount;
         // 구독 서비스 결제 주기
         private String payment_cycle;
+        // 구독 서비스 결제일
         private String billing_day;
+        // 구독 서비스 결제월
         private String billing_month;
+        // 구독 서비스 결제 시작일
         private String startPayment_day;
+        // 구독 서비스 결제 수단
         private String payment_method;
+        // 구독 서비스 메모
         private String memo;
+        // 구독 서비스 결제 활성화 여부
         private Integer subscribe_active;
+        // 구독 서비스 알람 활성화 여부
         private Integer alarm_active;
 
         Subscription(Integer id, String name, String category, long amount, String payment_cycle, String billing_day,
