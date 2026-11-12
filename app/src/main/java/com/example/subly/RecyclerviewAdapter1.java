@@ -10,16 +10,19 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.List;
 
 public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapter1.ViewHolder>{
     private final Context context;
-    private final List<Subscription> mData;
+    private final List<Subscription> mData = new ArrayList<>();
     private ItemClickListener mClickListener;
     public RecyclerviewAdapter1(Context context, List<Subscription> data){
         this.context = context;
-        this.mData = data;
+        this.mData.addAll(data);
+        sortByDday();
     }
 
     @NonNull
@@ -34,11 +37,15 @@ public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapt
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Subscription item = mData.get(position);
         holder.name.setText(item.getName());
-        holder.upcoming.setText(calculateNextBillingDate(item.getBillingDay()));
+        holder.upcoming.setText(calculateNextBillingDate(item));
         holder.amount.setText(String.valueOf(item.getAmount())+"원");
-        holder.dday.setText(String.valueOf(calculateDday(item.getBillingDay())));
-
-
+        holder.dday.setText(String.valueOf(calculateDday(item)));
+        holder.itemView.setOnClickListener(v -> {
+            int pos = holder.getBindingAdapterPosition();
+            if (pos != RecyclerView.NO_POSITION && mClickListener != null) {
+                mClickListener.onItemClick(v, mData.get(pos));
+            }
+        });
     }
 
     @Override
@@ -48,9 +55,22 @@ public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapt
     void setmClickListener(ItemClickListener itemClickListener){
         mClickListener = itemClickListener;
     }
-    public interface ItemClickListener {//어댑터 내부에서 할 수 없는 클릭만 처리
-        void onItemClick(View view, int position);
+    public interface ItemClickListener {
+        void onItemClick(View view, Subscription item);
     }
+
+    private void sortByDday() {
+
+        Collections.sort(mData, (item1, item2) -> {
+            Calendar date1 = getNextBillingCalendar(item1);
+            Calendar date2 = getNextBillingCalendar(item2);
+            if (date1 == null && date2 == null) return 0;
+            if (date1 == null) return 1;
+            if (date2 == null) return -1;
+            return Long.compare(date1.getTimeInMillis(), date2.getTimeInMillis());
+        });
+    }
+
     public class ViewHolder extends RecyclerView.ViewHolder{
         TextView name;
         TextView upcoming;
@@ -66,9 +86,11 @@ public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapt
             amount = itemView.findViewById(R.id.amount1);
             dday = itemView.findViewById(R.id.dday1);
             itemView.setOnClickListener(v -> {
-                if(mClickListener != null)mClickListener.onItemClick(v,getAdapterPosition());
+                int position = getBindingAdapterPosition();
+                if (mClickListener != null && position != RecyclerView.NO_POSITION) {
+                    mClickListener.onItemClick(v,mData.get(position));
+                }
             });
-
             final boolean alarmtg [] = {true};
             alarm1 = itemView.findViewById(R.id.alarm1);
             alarm1.setOnClickListener(v -> {
@@ -81,65 +103,78 @@ public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapt
                     alarmtg[0] = true;
                 }
             });
-
-
-
-
         }
     }
-    public String calculateNextBillingDate(String billingDayStr) {
-        if (billingDayStr == null || billingDayStr.isEmpty()) return "";
 
-        int billingDay = Integer.parseInt(billingDayStr);
+    public void updateData(List<Subscription> newData){
+        mData.clear();
+        mData.addAll(newData);
+        sortByDday();
+        notifyDataSetChanged();
+    }
 
-        Calendar today = Calendar.getInstance();
-        Calendar target = Calendar.getInstance();
-        target.set(Calendar.DAY_OF_MONTH, billingDay);
-        // 만약 오늘 날짜가 이번 달 결제일보다 이미 지났다면, 다음 달로 설정
-        if (today.after(target)) {
-            target.add(Calendar.MONTH, 1);
-        }
-
+    public String calculateNextBillingDate(Subscription item) {
+        Calendar target = getNextBillingCalendar(item);
         int year = target.get(Calendar.YEAR);
         int month = target.get(Calendar.MONTH) + 1;
         int day = target.get(Calendar.DAY_OF_MONTH);
-
         return year + "년 " + month + "월 " + day + "일";
     }
-    public String calculateDday(String billingDayStr) {
-        if (billingDayStr == null || billingDayStr.isEmpty()) return "D-?";
 
-        int billingDay = Integer.parseInt(billingDayStr);
-
+    private Calendar createPaymentDate(int year, int month, int billingDay) {
+        Calendar date = Calendar.getInstance();
+        date.clear();
+        date.set(year, month - 1, 1);
+        int maxDay = date.getActualMaximum(Calendar.DAY_OF_MONTH );
+        int validDay = Math.min(billingDay, maxDay);
+        date.set(Calendar.DAY_OF_MONTH, validDay);
+        return date;
+    }
+    public String calculateDday(Subscription item) {
         Calendar today = Calendar.getInstance();
         today.set(Calendar.HOUR_OF_DAY, 0);
         today.set(Calendar.MINUTE, 0);
         today.set(Calendar.SECOND, 0);
         today.set(Calendar.MILLISECOND, 0);
-
-        Calendar target = Calendar.getInstance();
-        target.set(Calendar.HOUR_OF_DAY, 0);
-        target.set(Calendar.MINUTE, 0);
-        target.set(Calendar.SECOND, 0);
-        target.set(Calendar.MILLISECOND, 0);
-
-        target.set(Calendar.DAY_OF_MONTH, billingDay);
-
-        // 이미 이번 달 결제일이 지났다면 다음 달로 설정
-        if (today.after(target)) {
-            target.add(Calendar.MONTH, 1);
-        }
-
-        // 밀리초 단위 차이를 구한 뒤 일(Day) 단위로 변환
+        String nextDate = calculateNextBillingDate(item);
+        Calendar target = getNextBillingCalendar(item);
         long diffMillis = target.getTimeInMillis() - today.getTimeInMillis();
         long diffDays = diffMillis / (24 * 60 * 60 * 1000);
-
         if (diffDays == 0) {
             return "D-Day";
-        } else {
-            return "D-" + diffDays;
         }
+        return "D-" + diffDays;
     }
+    private Calendar getNextBillingCalendar(Subscription item) {
+        Calendar today = Calendar.getInstance();
+
+        today.set(Calendar.HOUR_OF_DAY, 0);
+        today.set(Calendar.MINUTE, 0);
+        today.set(Calendar.SECOND, 0);
+        today.set(Calendar.MILLISECOND, 0);
+        int year = today.get(Calendar.YEAR);
+        int month = today.get(Calendar.MONTH) + 1;
+        int billingDay = Integer.parseInt(item.getBillingDay());
+
+        Calendar target= null;
+        if ("매월".equals(item.getPaymentCycle())) {
+            target = createPaymentDate(year, month, billingDay);
+            if (target.before(today)) {
+                Calendar nextMonth = (Calendar) today.clone();
+                nextMonth.add(Calendar.MONTH, 1);
+                target = createPaymentDate(nextMonth.get(Calendar.YEAR), nextMonth.get(Calendar.MONTH) + 1, billingDay);
+            }
+        }
+        else if ("매년".equals(item.getPaymentCycle())) {
+            int billingMonth = Integer.parseInt(item.getBillingMonth());
+            target = createPaymentDate( year, billingMonth, billingDay);
+            if (target.before(today)) {
+                target = createPaymentDate(year + 1, billingMonth, billingDay);
+            }
+        }
+        return target;
+    }
+
 
 }
 
