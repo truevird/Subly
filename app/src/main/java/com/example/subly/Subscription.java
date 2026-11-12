@@ -44,7 +44,7 @@ public class Subscription {
         }
 
         public Integer getId() {
-                return Id;
+                return id;
         }
 
         public String getName() {
