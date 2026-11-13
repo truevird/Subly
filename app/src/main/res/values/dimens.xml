@@ -24,4 +24,8 @@
     <dimen name="stack_butter_visible">52dp</dimen>
     <dimen name="stack_ink_height">76dp</dimen>
     <dimen name="stack_violet_pad_bottom">50dp</dimen>
+    <dimen name="nav_h">64dp</dimen>
+    <dimen name="tab_w">56dp</dimen>
+    <dimen name="tab_h">30dp</dimen>
+    <dimen name="tab_icon">22dp</dimen>
 </resources>

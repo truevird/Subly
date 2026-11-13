@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     tools:context=".MainActivity"
-    android:background="@color/white"
+    android:background="@color/subly_surface"
     >
     <FrameLayout
         android:layout_width="match_parent"
@@ -15,108 +15,43 @@
         android:layout_weight="1"
         android:id="@+id/frame_container"></FrameLayout>
 
-    <LinearLayout
+    <RadioGroup
+        android:id="@+id/nav"
+        style="@style/Nav"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:orientation="horizontal"
-        android:background="@color/white">
+        android:layout_height="@dimen/nav_h"
+        android:checkedButton="@+id/homeBtn">
 
-        <LinearLayout
-            android:layout_weight="1"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center">
-            <ImageView
-                android:id="@+id/homeBtn"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/home"></ImageView>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="홈"></TextView>
-        </LinearLayout>
+        <RadioButton
+            android:id="@+id/homeBtn"
+            style="@style/Tab"
+            android:drawableTop="@drawable/tab_home"
+            android:text="@string/tab_home" />
 
-        <LinearLayout
-            android:layout_weight="1"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center">
-            <ImageView
-                android:id="@+id/calendarBtn"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/calendar"></ImageView>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="캘린더"></TextView>
-        </LinearLayout>
+        <RadioButton
+            android:id="@+id/calendarBtn"
+            style="@style/Tab"
+            android:drawableTop="@drawable/tab_calendar"
+            android:text="@string/tab_calendar" />
 
-        <LinearLayout
-            android:layout_weight="1"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center">
-            <ImageView
-                android:id="@+id/analyzeBtn"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/analyze"></ImageView>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="분석"></TextView>
-        </LinearLayout>
+        <RadioButton
+            android:id="@+id/analyzeBtn"
+            style="@style/Tab"
+            android:drawableTop="@drawable/tab_analyze"
+            android:text="@string/tab_analyze" />
 
+        <RadioButton
+            android:id="@+id/addSubBtn"
+            style="@style/Tab"
+            android:drawableTop="@drawable/tab_add"
+            android:text="@string/tab_add" />
 
+        <RadioButton
+            android:id="@+id/settingBtn"
+            style="@style/Tab"
+            android:drawableTop="@drawable/tab_setting"
+            android:text="@string/tab_setting" />
 
-
-        <LinearLayout
-            android:layout_weight="1"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center">
-            <ImageView
-                android:id="@+id/addSubBtn"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/plus"></ImageView>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="추가"></TextView>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_weight="1"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center">
-            <ImageView
-                android:id="@+id/settingBtn"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/setting"></ImageView>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="설정"></TextView>
-        </LinearLayout>
-
-    </LinearLayout>
-
-
-
+    </RadioGroup>
 
 </LinearLayout>
