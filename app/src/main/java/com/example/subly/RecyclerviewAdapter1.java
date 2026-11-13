@@ -11,6 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -38,7 +39,7 @@ public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapt
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Subscription item = mData.get(position);
         holder.name.setText(item.getName());
-        holder.upcoming.setText(calculateNextBillingDate(item));
+        holder.upcoming.setText(item.getBillingDay());
         holder.amount.setText(String.valueOf(item.getAmount())+"원");
         holder.dday.setText(String.valueOf(calculateDday(item)));
         holder.itemView.setOnClickListener(v -> {
@@ -90,18 +91,7 @@ public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapt
                     mClickListener.onItemClick(v,mData.get(position));
                 }
             });
-            final boolean alarmtg [] = {true};
-            alarm1 = itemView.findViewById(R.id.alarm1);
-            alarm1.setOnClickListener(v -> {
-                if(alarmtg[0]){
-                    alarm1.setImageResource(android.R.drawable.arrow_down_float);
-                    alarmtg[0] = false;
-                }
-                else{
-                    alarm1.setImageResource(android.R.drawable.arrow_up_float);
-                    alarmtg[0] = true;
-                }
-            });
+
         }
     }
 
@@ -133,6 +123,7 @@ public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapt
 
         return "D-" + diffDays;
     }
+
 
 
 }

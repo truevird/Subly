@@ -19,12 +19,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 
 
 public class HomeFragment extends Fragment {
@@ -74,15 +76,16 @@ public class HomeFragment extends Fragment {
 
         adapter1 = new RecyclerviewAdapter1(requireContext(),data);
         RecyclerView recyclerView1 = view.findViewById(R.id.recyclerview1);
-        recyclerView1.setLayoutManager(new GridLayoutManager(requireContext(),1));
+        recyclerView1.setLayoutManager(new LinearLayoutManager(requireContext(),LinearLayoutManager.HORIZONTAL,false));
         recyclerView1.setAdapter(adapter1);
         adapter1.setmClickListener((view1, item) -> {
-            cd_text.setText(item.getName());
+                LocalDate today = LocalDate.parse(item.getStartPaymentDay());
+                cd_text.setText(item.getName());
             cd_type.setText(item.getCategory());
             cd_price.setText(String.valueOf(item.getAmount())+"원");
             cd_cycle.setText(item.getPaymentCycle()+" ");
-            cd_day.setText(item.getBillingDay()+"일");
-            cd_nextpay.setText(calculateNextBillingDate(item));
+            cd_day.setText(today.getDayOfMonth()+"일");
+            cd_nextpay.setText(item.getBillingDay());
             cd_pay_method.setText(item.getPaymentMethod());
             cd_memo.setText(item.getMemo());
             detailDialog.show();
@@ -92,12 +95,13 @@ public class HomeFragment extends Fragment {
         recyclerView2.setLayoutManager(new GridLayoutManager(requireContext(),1));
         recyclerView2.setAdapter(adapter2);
         adapter2.setmClickListener((view1, item) -> {
+            LocalDate today = LocalDate.parse(item.getStartPaymentDay());
             cd_text.setText(item.getName());
             cd_type.setText(item.getCategory());
             cd_price.setText(String.valueOf(item.getAmount())+"원");
             cd_cycle.setText(item.getPaymentCycle()+" ");
-            cd_day.setText(item.getBillingDay()+"일");
-            cd_nextpay.setText(calculateNextBillingDate(item));
+            cd_day.setText(today.getDayOfMonth()+"일");
+            cd_nextpay.setText(item.getBillingDay());
             cd_pay_method.setText(item.getPaymentMethod());
             cd_memo.setText(item.getMemo());
             detailDialog.show();
@@ -151,6 +155,7 @@ public class HomeFragment extends Fragment {
 
         paid.setText(String.valueOf(paidAmount)  );
         total_price.setText(String.valueOf(totalAmount));
+
     }
     public String calculateNextBillingDate(Subscription item) {
 
