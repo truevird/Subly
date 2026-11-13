@@ -1,100 +1,418 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.Subly.Screen"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#FFFFFF">
+    android:layout_height="match_parent">
+
     <LinearLayout
+        style="@style/Widget.Subly.Content"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:layout_height="wrap_content">
+
         <LinearLayout
+            style="@style/Widget.Subly.Header"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/header_height">
+
+            <ImageView
+                style="@style/Widget.Subly.Logo"
+                android:layout_width="@dimen/logo_size"
+                android:layout_height="@dimen/logo_size" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/app_name"
+                android:textAppearance="@style/TextAppearance.Subly.Wordmark" />
+
+            <TextView
+                android:id="@+id/todayText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Subly.Caption"
+                tools:text="11월 12일 목요일" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Widget.Subly.Stack"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="subly"></TextView>
-        </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="#E6C1FF"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="이번달 구독료"></TextView>
-            <TextView
-                android:id="@+id/paid"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="xxxx원"></TextView>
-            <TextView
-                android:id="@+id/total_price"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="/XXXX원"></TextView>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="지출완료/총 구독 지출"
-                ></TextView>
-
-        </LinearLayout>
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="다가오는 구독"></TextView>
-            <androidx.recyclerview.widget.RecyclerView
-                android:layout_width="match_parent"
-                android:layout_height="180dp"
-                android:id="@+id/recyclerview1"
-                ></androidx.recyclerview.widget.RecyclerView>
-        </LinearLayout>
-        <LinearLayout
-            android:id="@+id/rv2"
-            android:layout_width="match_parent"
-            android:layout_height="230dp"
-            android:orientation="vertical">
             <LinearLayout
+                android:id="@+id/stackButter"
+                style="@style/Widget.Subly.StackCard.Butter"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-                <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="구독 목록"></TextView>
+                android:layout_height="@dimen/stack_butter_height">
+
+                <LinearLayout
+                    style="@style/Widget.Subly.StackCard.Row"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/stack_butter_visible">
+
+                    <TextView
+                        android:id="@+id/summaryText"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textAppearance="@style/TextAppearance.Subly.Subtitle"
+                        tools:text="구독 4개 · 연간 예상 1,252,800원" />
+
+                    <ImageView
+                        style="@style/Widget.Subly.Chevron"
+                        android:layout_width="@dimen/icon_small"
+                        android:layout_height="@dimen/icon_small" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/stackViolet"
+                style="@style/Widget.Subly.StackCard.Violet"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    style="@style/Widget.Subly.StackCard.Row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        android:id="@+id/monthTitle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/home_month_title"
+                        android:textAppearance="@style/TextAppearance.Subly.Subtitle.OnViolet" />
+
+                    <ImageView
+                        style="@style/Widget.Subly.Chevron.OnViolet"
+                        android:layout_width="@dimen/icon_small"
+                        android:layout_height="@dimen/icon_small" />
+                </LinearLayout>
+
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"></LinearLayout>
-                <Button
-                    android:layout_width="60dp"
+                    android:layout_marginTop="4dp"
+                    android:baselineAligned="true"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/total_price"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Subly.Display.OnViolet"
+                        tools:text="104,400" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="2dp"
+                        android:text="@string/home_unit_won"
+                        android:textAppearance="@style/TextAppearance.Subly.Display.Unit.OnViolet" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/monthEmptyHint"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="+">
-                </Button>
+                    android:layout_marginTop="12dp"
+                    android:text="@string/home_empty_month_hint"
+                    android:textAppearance="@style/TextAppearance.Subly.Caption.OnViolet"
+                    android:visibility="gone" />
+
+                <ProgressBar
+                    android:id="@+id/monthProgress"
+                    style="@style/Widget.Subly.Progress.OnViolet"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/progress_height"
+                    tools:progress="59" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/home_paid"
+                        android:textAppearance="@style/TextAppearance.Subly.Caption.OnViolet" />
+
+                    <TextView
+                        android:id="@+id/paid"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:textAppearance="@style/TextAppearance.Subly.Label.OnViolet"
+                        tools:text="62,000" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/home_unit_won"
+                        android:textAppearance="@style/TextAppearance.Subly.Label.OnViolet" />
+
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <LinearLayout
+                        android:id="@+id/remainingGroup"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:visibility="gone"
+                        tools:visibility="visible">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_remaining"
+                            android:textAppearance="@style/TextAppearance.Subly.Caption.OnViolet" />
+
+                        <TextView
+                            android:id="@+id/remainingAmount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:textAppearance="@style/TextAppearance.Subly.Label.OnViolet"
+                            tools:text="42,400" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_unit_won"
+                            android:textAppearance="@style/TextAppearance.Subly.Label.OnViolet" />
+                    </LinearLayout>
+                </LinearLayout>
             </LinearLayout>
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerview2"
+            <LinearLayout
+                android:id="@+id/stackInk"
+                style="@style/Widget.Subly.StackCard.Ink"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"></androidx.recyclerview.widget.RecyclerView>
+                android:layout_height="@dimen/stack_ink_height">
 
+                <LinearLayout
+                    android:id="@+id/nextContent"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <TextView
+                        android:id="@+id/nextDday"
+                        style="@style/Widget.Subly.Pill.Butter.Large"
+                        android:layout_width="wrap_content"
+                        tools:text="D-4" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/nextTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textAppearance="@style/TextAppearance.Subly.Title.OnInk"
+                            tools:text="Netflix 결제 예정" />
+
+                        <TextView
+                            android:id="@+id/nextCaption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Subly.Caption.OnInk"
+                            tools:text="11월 16일 (월) · 17,000원" />
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/Widget.Subly.IconBadge.OnInk"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/nextEmpty"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    tools:visibility="gone">
+
+                    <ImageView
+                        style="@style/Widget.Subly.IconBadge.OnInkSoft"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:text="@string/home_empty_upcoming"
+                        android:textAppearance="@style/TextAppearance.Subly.Hint.OnInk" />
+                </LinearLayout>
+            </LinearLayout>
         </LinearLayout>
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            style="@style/Widget.Subly.SectionHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/home_upcoming_title"
+                android:textAppearance="@style/TextAppearance.Subly.Headline" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/home_upcoming_caption"
+                android:textAppearance="@style/TextAppearance.Subly.Caption" />
+        </LinearLayout>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerview1"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:nestedScrollingEnabled="false"
+            android:overScrollMode="never"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:itemCount="3"
+            tools:listitem="@layout/item1" />
+
+        <LinearLayout
+            android:id="@+id/listBlock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                style="@style/Widget.Subly.SectionHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_section_after_list">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_list_title"
+                    android:textAppearance="@style/TextAppearance.Subly.Headline" />
+
+                <TextView
+                    android:id="@+id/listCount"
+                    style="@style/Widget.Subly.Pill.Butter"
+                    android:layout_width="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:visibility="gone"
+                    tools:text="4개"
+                    tools:visibility="visible" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/addButton"
+                    style="@style/Widget.Subly.Button.Primary.Small"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/cd_add_subscription"
+                    android:text="@string/home_add" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/home_list_caption"
+                android:textAppearance="@style/TextAppearance.Subly.Caption" />
+
+            <LinearLayout
+                android:id="@+id/rv2"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/list_collapsed_height"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerview2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false"
+                    android:overScrollMode="never"
+                    app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                    tools:itemCount="4"
+                    tools:listitem="@layout/item2" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <Button
             android:id="@+id/viewmore"
-            android:text="더보기"></TextView>
+            style="@style/Widget.Subly.Button.More"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/home_more" />
+
+        <LinearLayout
+            android:id="@+id/emptyCard"
+            style="@style/Widget.Subly.Card.Empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:visibility="gone">
+
+            <ImageView
+                style="@style/Widget.Subly.IconBadge.Soft"
+                android:layout_width="56dp"
+                android:layout_height="56dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:text="@string/home_empty_title"
+                android:textAppearance="@style/TextAppearance.Subly.Headline" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:maxWidth="300dp"
+                android:text="@string/home_empty_body"
+                android:textAppearance="@style/TextAppearance.Subly.Body.Muted" />
+
+            <Button
+                android:id="@+id/emptyAddButton"
+                style="@style/Widget.Subly.Button.Primary"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/home_empty_cta" />
+        </LinearLayout>
 
     </LinearLayout>
-
-
-
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

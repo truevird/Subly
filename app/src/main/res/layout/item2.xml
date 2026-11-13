@@ -1,62 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.Subly.Card.Item"
     android:layout_width="match_parent"
-    android:layout_height="60dp"
-    android:orientation="horizontal"
-    android:background="#EFEFEF">
-    <ImageView
-        android:layout_width="50dp"
-        android:layout_height="50dp"
-        android:scaleType="fitCenter"
-        android:layout_gravity="center"
-        android:src="@android:drawable/btn_radio"></ImageView>
+    android:layout_height="@dimen/item_height">
+
+    <TextView
+        android:id="@+id/avatar2"
+        style="@style/Widget.Subly.Avatar"
+        android:layout_width="@dimen/avatar_size"
+        android:layout_height="@dimen/avatar_size"
+        tools:text="N" />
+
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:layout_gravity="center"
-        android:layout_weight="3">
+        android:layout_weight="1"
+        android:orientation="vertical">
+
         <TextView
             android:id="@+id/name2"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="NETFLIX//구독명"></TextView>
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-            <TextView
-                android:id="@+id/amount2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="4,900원//가격"></TextView>
-            <TextView
-                android:id="@+id/payday"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="*매달 1일//결제주기"></TextView>
-        </LinearLayout>
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Subly.Title"
+            tools:text="Netflix" />
 
-
-    </LinearLayout>
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:layout_gravity="center"
-        android:layout_weight="1">
         <TextView
-            android:id="@+id/payday2"
+            android:id="@+id/payday"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="1일//결제일"></TextView>
-
-
+            android:layout_marginTop="2dp"
+            android:textAppearance="@style/TextAppearance.Subly.Caption"
+            tools:text="OTT · 매월 16일" />
     </LinearLayout>
-    <ImageView
-        android:layout_width="50dp"
-        android:layout_height="50dp"
-        android:src="@android:drawable/arrow_up_float"
-        android:id="@+id/alarm2"></ImageView>
+
+    <TextView
+        android:id="@+id/amount2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="4dp"
+        android:textAppearance="@style/TextAppearance.Subly.Amount"
+        tools:text="17,000원" />
+
+    <TextView
+        android:id="@+id/payday2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
+    <ImageButton
+        android:id="@+id/alarm2"
+        style="@style/Widget.Subly.IconButton.Bell"
+        android:layout_width="@dimen/touch_min"
+        android:layout_height="@dimen/touch_min" />
 
 </LinearLayout>

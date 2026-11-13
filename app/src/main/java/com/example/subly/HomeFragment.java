@@ -109,7 +109,7 @@ public class HomeFragment extends Fragment {
             LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) rv2.getLayoutParams();
             params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
             rv2.setLayoutParams(params);
-            more.setText("");
+            more.setVisibility(View.GONE);
 
 
         });
@@ -126,7 +126,7 @@ public class HomeFragment extends Fragment {
         adapter1.updateData(data);
         adapter2.updateData(data);
         if(data.size()<=3){
-            more.setText(" ");
+            more.setVisibility(View.GONE);
         }
 
         Calendar today = Calendar.getInstance();
