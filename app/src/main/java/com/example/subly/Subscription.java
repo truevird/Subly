@@ -54,8 +54,6 @@ public class Subscription {
                 this.subscribe_active = subscribe_active;
                 this.alarm_active = alarm_active;
 
-                
-
         }
 
         public Integer getId() {

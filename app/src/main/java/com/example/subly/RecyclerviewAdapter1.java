@@ -10,6 +10,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -62,12 +63,10 @@ public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapt
     private void sortByDday() {
 
         Collections.sort(mData, (item1, item2) -> {
-            Calendar date1 = getNextBillingCalendar(item1);
-            Calendar date2 = getNextBillingCalendar(item2);
-            if (date1 == null && date2 == null) return 0;
-            if (date1 == null) return 1;
-            if (date2 == null) return -1;
-            return Long.compare(date1.getTimeInMillis(), date2.getTimeInMillis());
+            LocalDate date1 = LocalDate.parse(item1.getBillingDay());
+            LocalDate date2 = LocalDate.parse(item2.getBillingDay());
+
+            return date1.compareTo(date2);
         });
     }
 
@@ -114,65 +113,25 @@ public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapt
     }
 
     public String calculateNextBillingDate(Subscription item) {
-        Calendar target = getNextBillingCalendar(item);
-        int year = target.get(Calendar.YEAR);
-        int month = target.get(Calendar.MONTH) + 1;
-        int day = target.get(Calendar.DAY_OF_MONTH);
-        return year + "년 " + month + "월 " + day + "일";
-    }
 
-    private Calendar createPaymentDate(int year, int month, int billingDay) {
-        Calendar date = Calendar.getInstance();
-        date.clear();
-        date.set(year, month - 1, 1);
-        int maxDay = date.getActualMaximum(Calendar.DAY_OF_MONTH );
-        int validDay = Math.min(billingDay, maxDay);
-        date.set(Calendar.DAY_OF_MONTH, validDay);
-        return date;
+        LocalDate date = LocalDate.parse(item.getBillingDay());
+
+        date.plusMonths(1);
+
+        return date.getYear() + "년 " + date.getMonthValue() + "월 " + date.getDayOfMonth() + "일";
     }
     public String calculateDday(Subscription item) {
-        Calendar today = Calendar.getInstance();
-        today.set(Calendar.HOUR_OF_DAY, 0);
-        today.set(Calendar.MINUTE, 0);
-        today.set(Calendar.SECOND, 0);
-        today.set(Calendar.MILLISECOND, 0);
-        String nextDate = calculateNextBillingDate(item);
-        Calendar target = getNextBillingCalendar(item);
-        long diffMillis = target.getTimeInMillis() - today.getTimeInMillis();
-        long diffDays = diffMillis / (24 * 60 * 60 * 1000);
+
+        LocalDate date = LocalDate.parse(item.getBillingDay());
+        LocalDate today = LocalDate.now();
+
+        int diffDays = date.getDayOfMonth() - today.getDayOfMonth();
+
         if (diffDays == 0) {
             return "D-Day";
         }
+
         return "D-" + diffDays;
-    }
-    private Calendar getNextBillingCalendar(Subscription item) {
-        Calendar today = Calendar.getInstance();
-
-        today.set(Calendar.HOUR_OF_DAY, 0);
-        today.set(Calendar.MINUTE, 0);
-        today.set(Calendar.SECOND, 0);
-        today.set(Calendar.MILLISECOND, 0);
-        int year = today.get(Calendar.YEAR);
-        int month = today.get(Calendar.MONTH) + 1;
-        int billingDay = Integer.parseInt(item.getBillingDay());
-
-        Calendar target= null;
-        if ("매월".equals(item.getPaymentCycle())) {
-            target = createPaymentDate(year, month, billingDay);
-            if (target.before(today)) {
-                Calendar nextMonth = (Calendar) today.clone();
-                nextMonth.add(Calendar.MONTH, 1);
-                target = createPaymentDate(nextMonth.get(Calendar.YEAR), nextMonth.get(Calendar.MONTH) + 1, billingDay);
-            }
-        }
-        else if ("매년".equals(item.getPaymentCycle())) {
-            int billingMonth = Integer.parseInt(item.getBillingMonth());
-            target = createPaymentDate( year, billingMonth, billingDay);
-            if (target.before(today)) {
-                target = createPaymentDate(year + 1, billingMonth, billingDay);
-            }
-        }
-        return target;
     }
 
 
