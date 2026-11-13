@@ -27,15 +27,15 @@ public class DBHelper extends SQLiteOpenHelper {
                 "payment_method text, memo text, subscribe_active integer, alarm_active integer);");
 
         sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
-                "VALUES ('넷플릭스', 'OTT', 4900, '매월', '2026-02-15', '2026-01-15', '신용카드', '공유 계정', 1, 1);");
+                "VALUES ('넷플릭스', 'OTT', 4900, '매월', '2026-11-15', '2026-01-15', '신용카드', '공유 계정', 1, 1);");
 
 
         sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
-                "VALUES ('유튜브 프리미엄', 'OTT', 11900, '매월', '2026-02-25', '2026-01-25', '체크카드', '가족 공유', 1, 1);");
+                "VALUES ('유튜브 프리미엄', 'OTT', 11900, '매월', '2026-11-25', '2026-01-25', '체크카드', '가족 공유', 1, 1);");
 
 
         sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
-                "VALUES ('ChatGPT Plus', 'AI', 5800, '매월', '2026-03-10', '2026-02-10', '카카오페이', '업무용', 1, 1);");
+                "VALUES ('ChatGPT Plus', 'AI', 5800, '매월', '2026-11-10', '2026-02-10', '카카오페이', '업무용', 1, 1);");
 
     }
 
