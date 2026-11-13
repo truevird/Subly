@@ -78,7 +78,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:padding="10dp"
-            android:hint="1970-00-00"
+            android:hint="2026-11-11"
             android:inputType="date"
             android:id="@+id/AddSub_subscribePaymentStartDay"
             />

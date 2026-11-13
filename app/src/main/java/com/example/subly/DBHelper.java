@@ -4,6 +4,7 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.database.sqlite.SQLiteStatement;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -79,6 +80,46 @@ public class DBHelper extends SQLiteOpenHelper {
 
         return subList;
     }
+
+    public boolean insertSubscription(Subscription subscription){
+
+        SQLiteDatabase db = this.getWritableDatabase();
+        SQLiteStatement stmt = null;
+        boolean result;
+
+        try {
+
+            String sql = "INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            stmt = db.compileStatement(sql);
+
+            stmt.bindString(1, subscription.getName());
+            stmt.bindString(2, subscription.getCategory());
+            stmt.bindLong(3, subscription.getAmount());
+            stmt.bindString(4, subscription.getPaymentCycle());
+            stmt.bindString(5, subscription.getBillingDay());
+            stmt.bindString(6, subscription.getStartPaymentDay());
+            stmt.bindString(7, subscription.getPaymentMethod());
+            stmt.bindString(8, subscription.getMemo());
+            stmt.bindLong(9, subscription.getSubscribeActive());
+            stmt.bindLong(10, subscription.getAlarmActive());
+
+            long rowId = stmt.executeInsert();
+
+            if(rowId != -1)
+                result = true;
+            else
+                result = false;
+
+        } finally {
+            if (stmt != null) {
+                stmt.close();
+            }
+        }
+
+        return result;
+    }
+
 
     private String getSafeString(Cursor cursor, String columnName) {
         int index = cursor.getColumnIndex(columnName);
