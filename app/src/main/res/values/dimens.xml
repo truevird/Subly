@@ -1,31 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="radius_pill">999dp</dimen>
-    <dimen name="radius_hero">28dp</dimen>
-    <dimen name="radius_card">24dp</dimen>
-    <dimen name="stack_overlap">-28dp</dimen>
+    <dimen name="round">999dp</dimen>
+    <dimen name="radius_big">28dp</dimen>
+    <dimen name="radius">24dp</dimen>
+    <dimen name="overlap">-28dp</dimen>
 
-    <dimen name="gutter">20dp</dimen>
-    <dimen name="space_section">32dp</dimen>
-    <dimen name="space_section_after_list">24dp</dimen>
-    <dimen name="space_item">8dp</dimen>
-    <dimen name="pad_card">16dp</dimen>
-    <dimen name="pad_hero">22dp</dimen>
+    <dimen name="side">20dp</dimen>
+    <dimen name="gap_big">32dp</dimen>
+    <dimen name="gap_list">24dp</dimen>
+    <dimen name="gap">8dp</dimen>
+    <dimen name="pad">16dp</dimen>
+    <dimen name="pad_big">22dp</dimen>
 
-    <dimen name="touch_min">48dp</dimen>
-    <dimen name="item_height">72dp</dimen>
-    <dimen name="list_collapsed_height">240dp</dimen>
-    <dimen name="header_height">56dp</dimen>
-    <dimen name="logo_size">30dp</dimen>
-    <dimen name="avatar_size">44dp</dimen>
-    <dimen name="icon_small">18dp</dimen>
-    <dimen name="progress_height">10dp</dimen>
-    <dimen name="stack_butter_height">80dp</dimen>
-    <dimen name="stack_butter_visible">52dp</dimen>
-    <dimen name="stack_ink_height">76dp</dimen>
-    <dimen name="stack_violet_pad_bottom">50dp</dimen>
+    <dimen name="touch">48dp</dimen>
+    <dimen name="item_h">72dp</dimen>
+    <dimen name="list_h">240dp</dimen>
+    <dimen name="header_h">56dp</dimen>
+    <dimen name="logo">30dp</dimen>
+    <dimen name="avatar">44dp</dimen>
+    <dimen name="icon">18dp</dimen>
+    <dimen name="progress_h">10dp</dimen>
+    <dimen name="butter_h">80dp</dimen>
+    <dimen name="butter_top">52dp</dimen>
+    <dimen name="ink_h">76dp</dimen>
+    <dimen name="violet_bottom">50dp</dimen>
     <dimen name="nav_h">64dp</dimen>
     <dimen name="tab_w">56dp</dimen>
     <dimen name="tab_h">30dp</dimen>
     <dimen name="tab_icon">22dp</dimen>
+    <dimen name="donut">112dp</dimen>
 </resources>

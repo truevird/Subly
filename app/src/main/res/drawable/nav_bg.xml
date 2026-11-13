@@ -2,12 +2,12 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/subly_ghost" />
+            <solid android:color="@color/ghost" />
         </shape>
     </item>
     <item android:top="1dp">
         <shape android:shape="rectangle">
-            <solid android:color="@color/subly_surface" />
+            <solid android:color="@color/surface" />
         </shape>
     </item>
 </layer-list>

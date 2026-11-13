@@ -1,258 +1,313 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="TextAppearance.Subly" parent="">
-        <item name="android:textColor">@color/subly_ink</item>
+    <style name="Text" parent="">
+        <item name="android:textColor">@color/ink</item>
         <item name="android:textSize">15sp</item>
-        <item name="android:fontFamily">@font/pretendard_regular</item>
-        <item name="fontFamily">@font/pretendard_regular</item>
+        <item name="android:fontFamily">@font/regular</item>
+        <item name="fontFamily">@font/regular</item>
     </style>
 
-    <style name="TextAppearance.Subly.Display">
+    <style name="Text.Big">
         <item name="android:textSize">36sp</item>
-        <item name="android:fontFamily">@font/pretendard_extrabold</item>
-        <item name="fontFamily">@font/pretendard_extrabold</item>
+        <item name="android:fontFamily">@font/extrabold</item>
+        <item name="fontFamily">@font/extrabold</item>
         <item name="android:letterSpacing">-0.02</item>
         <item name="android:lineHeight">44sp</item>
         <item name="lineHeight">44sp</item>
     </style>
 
-    <style name="TextAppearance.Subly.Display.Unit">
+    <style name="Text.Big.OnViolet">
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Text.Unit">
         <item name="android:textSize">22sp</item>
-        <item name="android:fontFamily">@font/pretendard_bold</item>
-        <item name="fontFamily">@font/pretendard_bold</item>
-        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/bold</item>
+        <item name="fontFamily">@font/bold</item>
         <item name="android:lineHeight">28sp</item>
         <item name="lineHeight">28sp</item>
     </style>
 
-    <style name="TextAppearance.Subly.Wordmark">
+    <style name="Text.Unit.OnViolet">
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Text.Logo">
         <item name="android:textSize">22sp</item>
-        <item name="android:fontFamily">@font/pretendard_bold</item>
-        <item name="fontFamily">@font/pretendard_bold</item>
+        <item name="android:fontFamily">@font/bold</item>
+        <item name="fontFamily">@font/bold</item>
         <item name="android:letterSpacing">-0.02</item>
         <item name="android:lineHeight">28sp</item>
         <item name="lineHeight">28sp</item>
     </style>
 
-    <style name="TextAppearance.Subly.Headline">
+    <style name="Text.Head">
         <item name="android:textSize">20sp</item>
-        <item name="android:fontFamily">@font/pretendard_bold</item>
-        <item name="fontFamily">@font/pretendard_bold</item>
+        <item name="android:fontFamily">@font/bold</item>
+        <item name="fontFamily">@font/bold</item>
         <item name="android:letterSpacing">-0.02</item>
         <item name="android:lineHeight">28sp</item>
         <item name="lineHeight">28sp</item>
     </style>
 
-    <style name="TextAppearance.Subly.Title">
+    <style name="Text.Title">
         <item name="android:textSize">16sp</item>
-        <item name="android:fontFamily">@font/pretendard_semibold</item>
-        <item name="fontFamily">@font/pretendard_semibold</item>
+        <item name="android:fontFamily">@font/semibold</item>
+        <item name="fontFamily">@font/semibold</item>
         <item name="android:letterSpacing">-0.015</item>
         <item name="android:lineHeight">22sp</item>
         <item name="lineHeight">22sp</item>
     </style>
 
-    <style name="TextAppearance.Subly.Amount">
+    <style name="Text.Title.OnInk">
+        <item name="android:textColor">@color/canvas</item>
+    </style>
+
+    <style name="Text.Price">
         <item name="android:textSize">16sp</item>
-        <item name="android:fontFamily">@font/pretendard_bold</item>
-        <item name="fontFamily">@font/pretendard_bold</item>
+        <item name="android:fontFamily">@font/bold</item>
+        <item name="fontFamily">@font/bold</item>
         <item name="android:letterSpacing">-0.01</item>
         <item name="android:lineHeight">22sp</item>
         <item name="lineHeight">22sp</item>
     </style>
 
-    <style name="TextAppearance.Subly.Body">
+    <style name="Text.Price.OnInk">
+        <item name="android:textColor">@color/canvas</item>
+    </style>
+
+    <style name="Text.Body">
         <item name="android:textSize">15sp</item>
         <item name="android:lineHeight">22sp</item>
         <item name="lineHeight">22sp</item>
     </style>
 
-    <style name="TextAppearance.Subly.Body.Muted">
-        <item name="android:textColor">@color/subly_slate</item>
+    <style name="Text.Body.Gray">
+        <item name="android:textColor">@color/slate</item>
     </style>
 
-    <style name="TextAppearance.Subly.Button">
+    <style name="Text.Button">
         <item name="android:textSize">15sp</item>
-        <item name="android:fontFamily">@font/pretendard_semibold</item>
-        <item name="fontFamily">@font/pretendard_semibold</item>
+        <item name="android:fontFamily">@font/semibold</item>
+        <item name="fontFamily">@font/semibold</item>
         <item name="android:letterSpacing">0</item>
         <item name="android:textAllCaps">false</item>
     </style>
 
-    <style name="TextAppearance.Subly.Subtitle">
+    <style name="Text.Sub">
         <item name="android:textSize">14sp</item>
-        <item name="android:fontFamily">@font/pretendard_medium</item>
-        <item name="fontFamily">@font/pretendard_medium</item>
+        <item name="android:fontFamily">@font/medium</item>
+        <item name="fontFamily">@font/medium</item>
         <item name="android:lineHeight">20sp</item>
         <item name="lineHeight">20sp</item>
     </style>
 
-    <style name="TextAppearance.Subly.Caption">
-        <item name="android:textColor">@color/subly_slate</item>
+    <style name="Text.Sub.Gray">
+        <item name="android:textColor">@color/slate</item>
+    </style>
+
+    <style name="Text.Sub.OnViolet">
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Text.Sub.OnInk">
+        <item name="android:textColor">@color/ink_muted</item>
+    </style>
+
+    <style name="Text.Small">
+        <item name="android:textColor">@color/slate</item>
         <item name="android:textSize">13sp</item>
         <item name="android:lineHeight">18sp</item>
         <item name="lineHeight">18sp</item>
     </style>
 
-    <style name="TextAppearance.Subly.Label">
-        <item name="android:textSize">13sp</item>
-        <item name="android:fontFamily">@font/pretendard_bold</item>
-        <item name="fontFamily">@font/pretendard_bold</item>
+    <style name="Text.Small.OnViolet">
+        <item name="android:textColor">@color/white</item>
     </style>
 
-    <style name="TextAppearance.Subly.Label.Small">
+    <style name="Text.Small.OnInk">
+        <item name="android:textColor">@color/ink_muted</item>
+    </style>
+
+    <style name="Text.Label">
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">@font/bold</item>
+        <item name="fontFamily">@font/bold</item>
+    </style>
+
+    <style name="Text.Label.Small">
         <item name="android:textSize">12sp</item>
     </style>
 
-    <style name="TextAppearance.Subly.Avatar">
-        <item name="android:textColor">@color/subly_violet_deep</item>
+    <style name="Text.Label.OnViolet">
+        <item name="android:textColor">@color/white</item>
+    </style>
+
+    <style name="Text.Avatar">
+        <item name="android:textColor">@color/violet_deep</item>
         <item name="android:textSize">17sp</item>
-        <item name="android:fontFamily">@font/pretendard_bold</item>
-        <item name="fontFamily">@font/pretendard_bold</item>
+        <item name="android:fontFamily">@font/bold</item>
+        <item name="fontFamily">@font/bold</item>
     </style>
 
-    <style name="TextAppearance.Subly.Title.OnInk">
-        <item name="android:textColor">@color/subly_canvas</item>
-    </style>
-
-    <style name="TextAppearance.Subly.Caption.OnInk">
-        <item name="android:textColor">@color/subly_on_ink_muted</item>
-    </style>
-
-    <style name="TextAppearance.Subly.Hint.OnInk" parent="TextAppearance.Subly">
-        <item name="android:textColor">@color/subly_on_ink_muted</item>
+    <style name="Text.Hint">
+        <item name="android:textColor">@color/ink_muted</item>
         <item name="android:textSize">14sp</item>
         <item name="android:lineHeight">20sp</item>
         <item name="lineHeight">20sp</item>
     </style>
 
-    <style name="TextAppearance.Subly.Subtitle.OnViolet">
-        <item name="android:textColor">@color/subly_white</item>
+    <style name="Text.Tab">
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">@font/medium</item>
+        <item name="fontFamily">@font/medium</item>
+        <item name="android:lineHeight">16sp</item>
+        <item name="lineHeight">16sp</item>
     </style>
 
-    <style name="TextAppearance.Subly.Display.OnViolet">
-        <item name="android:textColor">@color/subly_white</item>
+    <style name="Text.Value">
+        <item name="android:textSize">24sp</item>
+        <item name="android:fontFamily">@font/extrabold</item>
+        <item name="fontFamily">@font/extrabold</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:lineHeight">32sp</item>
+        <item name="lineHeight">32sp</item>
     </style>
 
-    <style name="TextAppearance.Subly.Display.Unit.OnViolet">
-        <item name="android:textColor">@color/subly_white</item>
+    <style name="Text.Value.OnInk">
+        <item name="android:textColor">@color/canvas</item>
     </style>
 
-    <style name="TextAppearance.Subly.Caption.OnViolet">
-        <item name="android:textColor">@color/subly_white</item>
+    <style name="Text.Total">
+        <item name="android:textSize">28sp</item>
+        <item name="android:fontFamily">@font/extrabold</item>
+        <item name="fontFamily">@font/extrabold</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:lineHeight">36sp</item>
+        <item name="lineHeight">36sp</item>
     </style>
 
-    <style name="TextAppearance.Subly.Label.OnViolet">
-        <item name="android:textColor">@color/subly_white</item>
+    <style name="Text.Total.Unit">
+        <item name="android:textSize">18sp</item>
+        <item name="android:fontFamily">@font/bold</item>
+        <item name="fontFamily">@font/bold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:lineHeight">24sp</item>
+        <item name="lineHeight">24sp</item>
     </style>
 
-    <style name="Widget.Subly.Screen" parent="">
-        <item name="android:background">@color/subly_canvas</item>
+    <style name="Text.Legend">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/semibold</item>
+        <item name="fontFamily">@font/semibold</item>
+        <item name="android:lineHeight">20sp</item>
+        <item name="lineHeight">20sp</item>
+    </style>
+
+    <style name="Text.Legend.Bold">
+        <item name="android:fontFamily">@font/bold</item>
+        <item name="fontFamily">@font/bold</item>
+    </style>
+
+    <style name="Text.Chart">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:lineHeight">16sp</item>
+        <item name="lineHeight">16sp</item>
+    </style>
+
+    <style name="Text.Chart.Bold">
+        <item name="android:fontFamily">@font/bold</item>
+        <item name="fontFamily">@font/bold</item>
+    </style>
+
+    <style name="Screen" parent="">
+        <item name="android:background">@color/canvas</item>
         <item name="android:fillViewport">true</item>
     </style>
 
-    <style name="Widget.Subly.Content" parent="">
+    <style name="Page" parent="">
         <item name="android:orientation">vertical</item>
-        <item name="android:paddingStart">@dimen/gutter</item>
-        <item name="android:paddingEnd">@dimen/gutter</item>
+        <item name="android:paddingStart">@dimen/side</item>
+        <item name="android:paddingEnd">@dimen/side</item>
         <item name="android:paddingTop">8dp</item>
         <item name="android:paddingBottom">24dp</item>
     </style>
 
-    <style name="Widget.Subly.Header" parent="">
-        <item name="android:orientation">horizontal</item>
-        <item name="android:gravity">center_vertical</item>
-    </style>
-
-    <style name="Widget.Subly.Logo" parent="">
-        <item name="android:src">@drawable/subly_logo</item>
+    <style name="Logo" parent="">
+        <item name="android:src">@drawable/logo</item>
         <item name="android:scaleType">fitCenter</item>
         <item name="android:importantForAccessibility">no</item>
-        <item name="android:layout_marginEnd">8dp</item>
     </style>
 
-    <style name="Widget.Subly.SectionHeader" parent="">
-        <item name="android:layout_marginTop">@dimen/space_section</item>
-        <item name="android:orientation">horizontal</item>
-        <item name="android:gravity">center_vertical</item>
+    <style name="Section" parent="">
+        <item name="android:layout_marginTop">@dimen/gap_big</item>
         <item name="android:minHeight">28dp</item>
     </style>
 
-    <style name="Widget.Subly.Stack" parent="">
+    <style name="Stack" parent="">
         <item name="android:orientation">vertical</item>
         <item name="android:layout_marginTop">12dp</item>
     </style>
 
-    <style name="Widget.Subly.StackCard" parent="" />
-
-    <style name="Widget.Subly.StackCard.Butter">
+    <style name="Butter" parent="">
         <item name="android:orientation">vertical</item>
-        <item name="android:background">@drawable/bg_stack_butter</item>
-        <item name="android:paddingStart">@dimen/pad_hero</item>
+        <item name="android:background">@drawable/card_butter</item>
+        <item name="android:paddingStart">@dimen/pad_big</item>
         <item name="android:paddingEnd">18dp</item>
     </style>
 
-    <style name="Widget.Subly.StackCard.Violet">
-        <item name="android:layout_marginTop">@dimen/stack_overlap</item>
+    <style name="Violet" parent="">
+        <item name="android:layout_marginTop">@dimen/overlap</item>
         <item name="android:orientation">vertical</item>
-        <item name="android:background">@drawable/bg_stack_violet</item>
-        <item name="android:paddingStart">@dimen/pad_hero</item>
-        <item name="android:paddingEnd">@dimen/pad_hero</item>
-        <item name="android:paddingTop">@dimen/pad_hero</item>
-        <item name="android:paddingBottom">@dimen/stack_violet_pad_bottom</item>
+        <item name="android:background">@drawable/card_violet</item>
+        <item name="android:paddingStart">@dimen/pad_big</item>
+        <item name="android:paddingEnd">@dimen/pad_big</item>
+        <item name="android:paddingTop">@dimen/pad_big</item>
+        <item name="android:paddingBottom">@dimen/violet_bottom</item>
     </style>
 
-    <style name="Widget.Subly.StackCard.Ink">
-        <item name="android:layout_marginTop">@dimen/stack_overlap</item>
+    <style name="Ink" parent="">
+        <item name="android:layout_marginTop">@dimen/overlap</item>
         <item name="android:orientation">horizontal</item>
         <item name="android:gravity">center_vertical</item>
-        <item name="android:background">@drawable/bg_stack_ink</item>
+        <item name="android:background">@drawable/card_ink</item>
         <item name="android:paddingStart">18dp</item>
         <item name="android:paddingEnd">14dp</item>
     </style>
 
-    <style name="Widget.Subly.StackCard.Row" parent="">
-        <item name="android:orientation">horizontal</item>
-        <item name="android:gravity">center_vertical</item>
-    </style>
-
-    <style name="Widget.Subly.Progress.OnViolet" parent="Widget.AppCompat.ProgressBar.Horizontal">
+    <style name="Progress" parent="Widget.AppCompat.ProgressBar.Horizontal">
         <item name="android:layout_marginTop">16dp</item>
-        <item name="android:minHeight">@dimen/progress_height</item>
-        <item name="android:maxHeight">@dimen/progress_height</item>
-        <item name="android:progressDrawable">@drawable/progress_on_violet</item>
+        <item name="android:minHeight">@dimen/progress_h</item>
+        <item name="android:maxHeight">@dimen/progress_h</item>
+        <item name="android:progressDrawable">@drawable/progress</item>
         <item name="android:indeterminate">false</item>
         <item name="android:max">100</item>
     </style>
 
-    <style name="Widget.Subly.Card" parent="">
-        <item name="android:background">@drawable/bg_card</item>
+    <style name="Item" parent="">
+        <item name="android:layout_marginBottom">@dimen/gap</item>
+        <item name="android:background">@drawable/card</item>
+        <item name="android:paddingStart">@dimen/pad</item>
+        <item name="android:paddingEnd">@dimen/pad</item>
     </style>
 
-    <style name="Widget.Subly.Card.Item">
-        <item name="android:layout_marginBottom">@dimen/space_item</item>
-        <item name="android:orientation">horizontal</item>
-        <item name="android:gravity">center_vertical</item>
-        <item name="android:background">@drawable/bg_card_item</item>
-        <item name="android:paddingStart">@dimen/pad_card</item>
+    <style name="Item.Bell">
         <item name="android:paddingEnd">4dp</item>
     </style>
 
-    <style name="Widget.Subly.Card.Upcoming" parent="Widget.Subly.Card.Item">
-        <item name="android:paddingEnd">@dimen/pad_card</item>
-    </style>
-
-    <style name="Widget.Subly.Card.Empty">
+    <style name="Empty" parent="">
         <item name="android:orientation">vertical</item>
         <item name="android:gravity">center_horizontal</item>
+        <item name="android:background">@drawable/card</item>
         <item name="android:paddingStart">24dp</item>
         <item name="android:paddingEnd">24dp</item>
         <item name="android:paddingTop">32dp</item>
         <item name="android:paddingBottom">32dp</item>
     </style>
 
-    <style name="Widget.Subly.Pill" parent="">
+    <style name="Pill" parent="">
         <item name="android:layout_height">24dp</item>
         <item name="android:minWidth">0dp</item>
         <item name="android:paddingStart">9dp</item>
@@ -260,134 +315,108 @@
         <item name="android:gravity">center</item>
         <item name="android:maxLines">1</item>
         <item name="android:includeFontPadding">false</item>
-        <item name="android:background">@drawable/bg_pill</item>
-        <item name="android:textAppearance">@style/TextAppearance.Subly.Label</item>
+        <item name="android:background">@drawable/pill</item>
+        <item name="android:backgroundTint">@color/butter</item>
+        <item name="android:textAppearance">@style/Text.Label</item>
     </style>
 
-    <style name="Widget.Subly.Pill.Butter">
-        <item name="android:backgroundTint">@color/subly_butter</item>
-    </style>
-
-    <style name="Widget.Subly.Pill.Butter.Large">
+    <style name="Pill.Big">
         <item name="android:layout_height">28dp</item>
         <item name="android:paddingStart">10dp</item>
         <item name="android:paddingEnd">10dp</item>
     </style>
 
-    <style name="Widget.Subly.Pill.Butter.Small">
+    <style name="Pill.DDay">
         <item name="android:layout_height">22dp</item>
         <item name="android:paddingStart">8dp</item>
         <item name="android:paddingEnd">8dp</item>
-        <item name="android:textAppearance">@style/TextAppearance.Subly.Label.Small</item>
+        <item name="android:textAppearance">@style/Text.Label.Small</item>
+        <item name="android:backgroundTint">@color/dday_bg</item>
+        <item name="android:textColor">@color/dday_text</item>
     </style>
 
-    <style name="Widget.Subly.Pill.Neutral">
-        <item name="android:backgroundTint">@color/subly_canvas</item>
-        <item name="android:textColor">@color/subly_slate</item>
-    </style>
-
-    <style name="Widget.Subly.Pill.Neutral.Small">
-        <item name="android:layout_height">22dp</item>
-        <item name="android:paddingStart">8dp</item>
-        <item name="android:paddingEnd">8dp</item>
-        <item name="android:textAppearance">@style/TextAppearance.Subly.Label.Small</item>
-    </style>
-
-    <style name="Widget.Subly.Pill.Ghost">
-        <item name="android:backgroundTint">@color/subly_ghost</item>
-    </style>
-
-    <style name="Widget.Subly.Pill.DDay">
-        <item name="android:layout_height">22dp</item>
-        <item name="android:paddingStart">8dp</item>
-        <item name="android:paddingEnd">8dp</item>
-        <item name="android:textAppearance">@style/TextAppearance.Subly.Label.Small</item>
-        <item name="android:backgroundTint">@color/sel_pill_dday_bg</item>
-        <item name="android:textColor">@color/sel_pill_dday_text</item>
-    </style>
-
-    <style name="Widget.Subly.Avatar" parent="">
+    <style name="Avatar" parent="">
         <item name="android:layout_marginEnd">12dp</item>
         <item name="android:gravity">center</item>
         <item name="android:maxLines">1</item>
         <item name="android:includeFontPadding">false</item>
-        <item name="android:background">@drawable/bg_circle</item>
-        <item name="android:backgroundTint">@color/subly_violet_soft</item>
-        <item name="android:textAppearance">@style/TextAppearance.Subly.Avatar</item>
+        <item name="android:background">@drawable/circle</item>
+        <item name="android:backgroundTint">@color/violet_soft</item>
+        <item name="android:textAppearance">@style/Text.Avatar</item>
         <item name="android:importantForAccessibility">no</item>
     </style>
 
-    <style name="Widget.Subly.IconButton.Bell" parent="">
-        <item name="android:src">@drawable/sel_bell_icon</item>
-        <item name="android:background">@drawable/sel_bell_bg</item>
+    <style name="Bell" parent="">
+        <item name="android:src">@drawable/bell</item>
+        <item name="android:background">@drawable/bell_bg</item>
         <item name="android:scaleType">center</item>
-        <item name="android:contentDescription">@string/cd_alarm_toggle</item>
+        <item name="android:contentDescription">@string/cd_alarm</item>
     </style>
 
-    <style name="Widget.Subly.Chevron" parent="">
-        <item name="android:src">@drawable/ic_chevron_right</item>
-        <item name="tint">@color/subly_ink</item>
+    <style name="Chevron" parent="">
+        <item name="android:src">@drawable/ic_next</item>
+        <item name="tint">@color/ink</item>
         <item name="android:importantForAccessibility">no</item>
     </style>
 
-    <style name="Widget.Subly.Chevron.OnViolet">
-        <item name="tint">@color/subly_white</item>
+    <style name="Chevron.OnViolet">
+        <item name="tint">@color/white</item>
     </style>
 
-    <style name="Widget.Subly.IconBadge" parent="">
+    <style name="Badge" parent="">
         <item name="android:scaleType">center</item>
-        <item name="android:background">@drawable/bg_circle</item>
+        <item name="android:background">@drawable/circle</item>
         <item name="android:importantForAccessibility">no</item>
     </style>
 
-    <style name="Widget.Subly.IconBadge.OnInk">
-        <item name="android:backgroundTint">@color/subly_canvas</item>
-        <item name="android:src">@drawable/ic_arrow_right</item>
-        <item name="tint">@color/subly_ink</item>
+    <style name="Badge.Arrow">
+        <item name="android:backgroundTint">@color/canvas</item>
+        <item name="android:src">@drawable/ic_arrow</item>
+        <item name="tint">@color/ink</item>
     </style>
 
-    <style name="Widget.Subly.IconBadge.OnInkSoft">
+    <style name="Badge.Dark">
         <item name="android:scaleType">fitCenter</item>
         <item name="android:padding">11dp</item>
-        <item name="android:backgroundTint">@color/subly_on_ink_fill</item>
+        <item name="android:backgroundTint">@color/ink_fill</item>
         <item name="android:src">@drawable/ic_calendar</item>
-        <item name="tint">@color/subly_canvas</item>
+        <item name="tint">@color/canvas</item>
     </style>
 
-    <style name="Widget.Subly.IconBadge.Soft">
+    <style name="Badge.Big">
         <item name="android:scaleType">fitCenter</item>
         <item name="android:padding">16dp</item>
-        <item name="android:backgroundTint">@color/subly_violet_soft</item>
+        <item name="android:backgroundTint">@color/violet_soft</item>
         <item name="android:src">@drawable/ic_plus</item>
-        <item name="tint">@color/subly_violet_deep</item>
+        <item name="tint">@color/violet_deep</item>
     </style>
 
-    <style name="ShapeAppearance.Subly.Pill" parent="">
+    <style name="Round" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
     </style>
 
-    <style name="Widget.Subly.Button.Primary" parent="Widget.Material3.Button">
-        <item name="android:minHeight">@dimen/touch_min</item>
+    <style name="Btn" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/touch</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:paddingTop">0dp</item>
         <item name="android:paddingBottom">0dp</item>
         <item name="android:paddingStart">20dp</item>
         <item name="android:paddingEnd">24dp</item>
-        <item name="android:textColor">@color/subly_canvas</item>
-        <item name="android:textAppearance">@style/TextAppearance.Subly.Button</item>
-        <item name="backgroundTint">@color/subly_ink</item>
-        <item name="rippleColor">@color/subly_ripple_on_dark</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.Subly.Pill</item>
+        <item name="android:textColor">@color/canvas</item>
+        <item name="android:textAppearance">@style/Text.Button</item>
+        <item name="backgroundTint">@color/ink</item>
+        <item name="rippleColor">@color/ripple_dark</item>
+        <item name="shapeAppearance">@style/Round</item>
         <item name="icon">@drawable/ic_plus</item>
-        <item name="iconTint">@color/subly_canvas</item>
+        <item name="iconTint">@color/canvas</item>
         <item name="iconSize">18dp</item>
         <item name="iconPadding">6dp</item>
         <item name="iconGravity">textStart</item>
     </style>
 
-    <style name="Widget.Subly.Button.Primary.Small">
+    <style name="Btn.Small">
         <item name="android:insetTop">6dp</item>
         <item name="android:insetBottom">6dp</item>
         <item name="android:paddingStart">10dp</item>
@@ -396,32 +425,24 @@
         <item name="iconPadding">4dp</item>
     </style>
 
-    <style name="Widget.Subly.Button.More" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="android:minHeight">@dimen/touch_min</item>
+    <style name="Btn.More" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/touch</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:paddingTop">0dp</item>
         <item name="android:paddingBottom">0dp</item>
-        <item name="android:textColor">@color/subly_slate</item>
-        <item name="android:textAppearance">@style/TextAppearance.Subly.Button</item>
+        <item name="android:textColor">@color/slate</item>
+        <item name="android:textAppearance">@style/Text.Button</item>
         <item name="backgroundTint">@android:color/transparent</item>
-        <item name="strokeColor">@color/subly_ghost</item>
+        <item name="strokeColor">@color/ghost</item>
         <item name="strokeWidth">1dp</item>
-        <item name="rippleColor">@color/subly_ripple_on_light</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.Subly.Pill</item>
-        <item name="icon">@drawable/ic_chevron_down</item>
-        <item name="iconTint">@color/subly_slate</item>
+        <item name="rippleColor">@color/ripple</item>
+        <item name="shapeAppearance">@style/Round</item>
+        <item name="icon">@drawable/ic_down</item>
+        <item name="iconTint">@color/slate</item>
         <item name="iconSize">16dp</item>
         <item name="iconPadding">4dp</item>
         <item name="iconGravity">textEnd</item>
-    </style>
-
-    <style name="Text.Tab" parent="TextAppearance.Subly">
-        <item name="android:textSize">12sp</item>
-        <item name="android:fontFamily">@font/pretendard_medium</item>
-        <item name="fontFamily">@font/pretendard_medium</item>
-        <item name="android:lineHeight">16sp</item>
-        <item name="lineHeight">16sp</item>
     </style>
 
     <style name="Nav" parent="">
@@ -445,6 +466,87 @@
         <item name="android:maxLines">1</item>
         <item name="android:textAppearance">@style/Text.Tab</item>
         <item name="android:textColor">@color/tab_color</item>
+    </style>
+
+    <style name="Report" parent="">
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/card_white</item>
+        <item name="android:paddingStart">@dimen/pad_big</item>
+        <item name="android:paddingEnd">@dimen/pad_big</item>
+        <item name="android:paddingTop">@dimen/pad_big</item>
+        <item name="android:paddingBottom">@dimen/pad_big</item>
+    </style>
+
+    <style name="Report.Violet">
+        <item name="android:background">@drawable/card_violet</item>
+        <item name="android:paddingBottom">20dp</item>
+    </style>
+
+    <style name="Report.Butter">
+        <item name="android:background">@drawable/card_butter</item>
+    </style>
+
+    <style name="Report.Ink">
+        <item name="android:background">@drawable/card_ink</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+
+    <style name="Column" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">bottom|center_horizontal</item>
+    </style>
+
+    <style name="Bar" parent="">
+        <item name="android:layout_width">24dp</item>
+        <item name="android:background">@drawable/bar</item>
+        <item name="android:backgroundTint">@color/violet_bar</item>
+    </style>
+
+    <style name="Bar.Now">
+        <item name="android:backgroundTint">@color/butter</item>
+    </style>
+
+    <style name="Donut" parent="Widget.AppCompat.ProgressBar.Horizontal">
+        <item name="android:minWidth">@dimen/donut</item>
+        <item name="android:maxWidth">@dimen/donut</item>
+        <item name="android:minHeight">@dimen/donut</item>
+        <item name="android:maxHeight">@dimen/donut</item>
+        <item name="android:progressDrawable">@drawable/donut</item>
+        <item name="android:indeterminate">false</item>
+        <item name="android:max">1000</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="Share" parent="Widget.AppCompat.ProgressBar.Horizontal">
+        <item name="android:minHeight">6dp</item>
+        <item name="android:maxHeight">6dp</item>
+        <item name="android:progressDrawable">@drawable/share</item>
+        <item name="android:indeterminate">false</item>
+        <item name="android:max">100</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="Dot" parent="">
+        <item name="android:layout_width">10dp</item>
+        <item name="android:layout_height">10dp</item>
+        <item name="android:background">@drawable/circle</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="Legend" parent="">
+        <item name="android:layout_height">32dp</item>
+    </style>
+
+    <style name="Step" parent="">
+        <item name="android:layout_width">@dimen/touch</item>
+        <item name="android:layout_height">@dimen/touch</item>
+        <item name="android:scaleType">center</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="tint">@color/ink</item>
     </style>
 
 </resources>

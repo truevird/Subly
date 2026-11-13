@@ -3,24 +3,24 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <color name="subly_violet">#FF846DF9</color>
-    <color name="subly_violet_strong">#FF7259EE</color>
-    <color name="subly_violet_deep">#FF5F47DD</color>
-    <color name="subly_violet_soft">#FFEFEBFE</color>
-    <color name="subly_butter">#FFF9DF8C</color>
-    <color name="subly_ink">#FF141413</color>
-    <color name="subly_canvas">#FFF3F0EE</color>
-    <color name="subly_surface">#FFFCFBFA</color>
-    <color name="subly_white">#FFFFFFFF</color>
-    <color name="subly_ghost">#FFE8E2DA</color>
-    <color name="subly_slate">#FF696969</color>
-    <color name="subly_dust">#FFD1CDC7</color>
+    <color name="violet">#FF846DF9</color>
+    <color name="violet_strong">#FF7259EE</color>
+    <color name="violet_deep">#FF5F47DD</color>
+    <color name="violet_soft">#FFEFEBFE</color>
+    <color name="butter">#FFF9DF8C</color>
+    <color name="ink">#FF141413</color>
+    <color name="canvas">#FFF3F0EE</color>
+    <color name="surface">#FFFCFBFA</color>
+    <color name="ghost">#FFE8E2DA</color>
+    <color name="slate">#FF696969</color>
+    <color name="dust">#FFD1CDC7</color>
 
-    <color name="subly_on_ink_muted">#B8F3F0EE</color>
-    <color name="subly_on_ink_fill">#1FF3F0EE</color>
+    <color name="ink_muted">#B8F3F0EE</color>
+    <color name="ink_fill">#1FF3F0EE</color>
+    <color name="violet_track">#3DFFFFFF</color>
+    <color name="violet_bar">#52FFFFFF</color>
+    <color name="line">#1F141413</color>
 
-    <color name="subly_on_violet_track">#3DFFFFFF</color>
-
-    <color name="subly_ripple_on_light">#1F141413</color>
-    <color name="subly_ripple_on_dark">#33FFFFFF</color>
+    <color name="ripple">#1F141413</color>
+    <color name="ripple_dark">#33FFFFFF</color>
 </resources>
