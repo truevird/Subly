@@ -81,6 +81,23 @@ public class DBHelper extends SQLiteOpenHelper {
         return subList;
     }
 
+    // id를 통해서 해당 열 DB에서 삭제
+    public boolean deleteById(int id){
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        int result = db.delete(
+                "Subscription",
+                "id = ?",
+                new String[]{String.valueOf(id)}
+        );
+
+        if(result == 1)
+            return true;
+        else
+            return false;
+    }
+
+    // Subscription 객체를 DB에 삽입
     public boolean insertSubscription(Subscription subscription){
 
         SQLiteDatabase db = this.getWritableDatabase();
@@ -116,7 +133,6 @@ public class DBHelper extends SQLiteOpenHelper {
                 stmt.close();
             }
         }
-
         return result;
     }
 

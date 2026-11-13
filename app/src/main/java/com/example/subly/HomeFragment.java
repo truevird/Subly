@@ -18,6 +18,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -67,9 +68,6 @@ public class HomeFragment extends Fragment {
         cd_pay_method = detailDialog.findViewById(R.id.cd_paymethod);
         cd_memo = detailDialog.findViewById(R.id.cd_memo);
 
-        detailDialog.findViewById(R.id.cd_delete).setOnClickListener(v1 -> detailDialog.dismiss());
-        detailDialog.findViewById(R.id.cd_change).setOnClickListener(v1 -> detailDialog.dismiss());
-
         List<Subscription> data = dbHelper.getAllSubscriptions();
 
         adapter1 = new RecyclerviewAdapter1(requireContext(),data);
@@ -85,6 +83,17 @@ public class HomeFragment extends Fragment {
             cd_nextpay.setText(calculateNextBillingDate(item));
             cd_pay_method.setText(item.getPaymentMethod());
             cd_memo.setText(item.getMemo());
+
+            detailDialog.findViewById(R.id.cd_delete).setOnClickListener(v1 -> {
+                dbHelper.deleteById(item.getId());
+
+                adapter1.updateData(dbHelper.getAllSubscriptions());
+                adapter2.updateData(dbHelper.getAllSubscriptions());
+
+                detailDialog.dismiss();
+            });
+            detailDialog.findViewById(R.id.cd_change).setOnClickListener(v1 -> detailDialog.dismiss());
+
             detailDialog.show();
         });
         adapter2 = new RecyclerviewAdapter2(requireContext(),data);
@@ -100,6 +109,17 @@ public class HomeFragment extends Fragment {
             cd_nextpay.setText(calculateNextBillingDate(item));
             cd_pay_method.setText(item.getPaymentMethod());
             cd_memo.setText(item.getMemo());
+
+            detailDialog.findViewById(R.id.cd_delete).setOnClickListener(v1 -> {
+                dbHelper.deleteById(item.getId());
+
+                adapter1.updateData(dbHelper.getAllSubscriptions());
+                adapter2.updateData(dbHelper.getAllSubscriptions());
+
+                detailDialog.dismiss();
+            });
+            detailDialog.findViewById(R.id.cd_change).setOnClickListener(v1 -> detailDialog.dismiss());
+
             detailDialog.show();
         });
         View rv2 = view.findViewById(R.id.rv2);
