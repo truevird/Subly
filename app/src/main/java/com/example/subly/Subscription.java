@@ -26,7 +26,7 @@ public class Subscription {
         // 구독 서비스 알람 활성화 여부
         private Integer alarm_active;
 
-        Subscription(Integer id, String name, String category, long amount, String payment_cycle, String billing_day,
+        public Subscription(Integer id, String name, String category, long amount, String payment_cycle, String billing_day,
                      String billing_month, String startPayment_day, String payment_method, String memo,
                      Integer subscribe_active, Integer alarm_active){
             this.id = id;
@@ -41,6 +41,53 @@ public class Subscription {
             this.memo = memo;
             this.subscribe_active = subscribe_active;
             this.alarm_active = alarm_active;
+        }
 
+        public Integer getId() {
+                return id;
+        }
+
+        public String getName() {
+                return name;
+        }
+
+        public String getCategory() {
+                return category;
+        }
+
+        public long getAmount() {
+                return amount;
+        }
+
+        public String getPaymentCycle() {
+                return payment_cycle;
+        }
+
+        public String getBillingDay() {
+                return billing_day;
+        }
+
+        public String getBillingMonth() {
+                return billing_month;
+        } 
+
+        public String getStartPaymentDay() {
+                return startPayment_day;
+        }
+
+        public String getPaymentMethod() {
+                return payment_method;
+        }
+
+        public String getMemo() {
+                return memo;
+        }
+
+        public Integer getSubscribeActive() {
+                return subscribe_active;
+        }
+
+        public Integer getAlarmActive() {
+                return alarm_active;
         }
 }

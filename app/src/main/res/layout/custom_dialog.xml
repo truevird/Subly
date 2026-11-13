@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="#FFFFFF"
+    android:padding="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:orientation="horizontal"
+        android:background="#FFFFFF">
+        <ImageView
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:scaleType="fitCenter"
+            android:layout_gravity="center"
+            android:src="@android:drawable/btn_radio"></ImageView>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_gravity="center"
+            android:layout_weight="3">
+            <TextView
+                android:id="@+id/cd_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="NETFLIX//구독명"></TextView>
+            <TextView
+                android:id="@+id/cd_type"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="OTT"></TextView>
+        </LinearLayout>
+
+
+        </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="#DBD9D9">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="구독 요금"></TextView>
+        <TextView
+            android:id="@+id/cd_price"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="10000원"
+            android:textSize="20dp"></TextView>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="구독 주기 "></TextView>
+            <TextView
+                android:id="@+id/cd_cycle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="매월"></TextView>
+            <TextView
+                android:id="@+id/cd_day"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="15일"></TextView>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="다음 결제 "></TextView>
+            <TextView
+                android:id="@+id/cd_nextpay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="2026년 11월 15일"></TextView>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="결제 수단 "></TextView>
+            <TextView
+                android:id="@+id/cd_paymethod"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="토스카드"></TextView>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="메모 "></TextView>
+            <TextView
+                android:id="@+id/cd_memo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="."></TextView>
+        </LinearLayout>
+
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <Button
+            android:id="@+id/cd_delete"
+            android:layout_weight="1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="삭제"
+            android:layout_margin="10dp"></Button>
+        <Button
+            android:id="@+id/cd_change"
+            android:layout_weight="1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="수정"
+            android:layout_margin="10dp">
+        </Button>
+    </LinearLayout>
+
+</LinearLayout>
