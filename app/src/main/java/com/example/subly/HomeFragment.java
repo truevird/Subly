@@ -21,6 +21,7 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
@@ -129,13 +130,8 @@ public class HomeFragment extends Fragment {
             more.setVisibility(View.GONE);
         }
 
-        Calendar today = Calendar.getInstance();
-        int currentDay = today.get(Calendar.DAY_OF_MONTH);
-        int currentMonth = today.get(Calendar.MONTH) + 1;
+        LocalDate today = LocalDate.now();
 
-        int year = today.get(Calendar.YEAR);
-        Calendar month = Calendar.getInstance();
-        int maxDay = month.getActualMaximum(Calendar.DAY_OF_MONTH);
         long totalAmount = 0;
         long paidAmount = 0;
         int paidCount = 0;
