@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_home">홈</string>
+    <string name="tab_calendar">캘린더</string>
+    <string name="tab_analyze">분석</string>
+    <string name="tab_add">구독 추가</string>
+    <string name="tab_setting">설정</string>
+</resources>

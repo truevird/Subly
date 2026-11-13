@@ -347,6 +347,8 @@
     </style>
 
     <style name="Widget.Subly.IconBadge.OnInkSoft">
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:padding">11dp</item>
         <item name="android:backgroundTint">@color/subly_on_ink_fill</item>
         <item name="android:src">@drawable/ic_calendar</item>
         <item name="tint">@color/subly_canvas</item>
@@ -412,6 +414,37 @@
         <item name="iconSize">16dp</item>
         <item name="iconPadding">4dp</item>
         <item name="iconGravity">textEnd</item>
+    </style>
+
+    <style name="Text.Tab" parent="TextAppearance.Subly">
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">@font/pretendard_medium</item>
+        <item name="fontFamily">@font/pretendard_medium</item>
+        <item name="android:lineHeight">16sp</item>
+        <item name="lineHeight">16sp</item>
+    </style>
+
+    <style name="Nav" parent="">
+        <item name="android:orientation">horizontal</item>
+        <item name="android:background">@drawable/nav_bg</item>
+    </style>
+
+    <style name="Tab" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:paddingTop">7dp</item>
+        <item name="android:paddingBottom">7dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:drawablePadding">4dp</item>
+        <item name="android:button">@null</item>
+        <item name="buttonCompat">@null</item>
+        <item name="android:background">@drawable/ripple</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textAppearance">@style/Text.Tab</item>
+        <item name="android:textColor">@color/tab_color</item>
     </style>
 
 </resources>
