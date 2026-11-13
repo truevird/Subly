@@ -10,6 +10,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,7 +35,8 @@ public class RecyclerviewAdapter2 extends RecyclerView.Adapter<RecyclerviewAdapt
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Subscription item = mData.get(position);
         holder.name.setText(item.getName());
-        holder.cycle.setText(String.valueOf("-"+item.getPaymentCycle()+" "+String.valueOf(item.getBillingDay()))+"일");
+        holder.cycle.setText(String.valueOf("-"+item.getPaymentCycle()+" ")
+                +String.valueOf(LocalDate.parse(item.getStartPaymentDay()).getDayOfMonth())+"일");
         holder.cycle2.setText(String.valueOf(item.getBillingDay()));
         holder.amount.setText(String.valueOf(item.getAmount())+"원");
 

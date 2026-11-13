@@ -62,6 +62,8 @@ public class AddSubFragment extends Fragment implements View.OnClickListener{
     @Override
     public void onClick(View view) {
 
+        Subscription subscription;
+
         if(view.getId() == R.id.AddSub_Button){
             String name = ((EditText) view.findViewById(R.id.AddSub_subscribeName)).getText().toString();
             long amount = Integer.valueOf(((EditText) view.findViewById(R.id.AddSub_subscribeAmount)).getText().toString());
@@ -72,6 +74,8 @@ public class AddSubFragment extends Fragment implements View.OnClickListener{
             String memo = ((EditText) view.findViewById(R.id.AddSub_subscribeMemo)).getText().toString();
             int subscribeActive = ((CheckBox) view.findViewById(R.id.AddSub_subscribeActive)).isChecked() ? 1 : 0;
             int alarmActive = ((CheckBox) view.findViewById(R.id.AddSub_subscribeAlarmActivate)).isChecked() ? 1 : 0;
+
+            subscription = new Subscription(name, category, amount, cycle, payStartDay, paymentMethod, memo, subscribeActive, alarmActive);
         }
     }
 }

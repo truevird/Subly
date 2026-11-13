@@ -81,7 +81,7 @@ public class HomeFragment extends Fragment {
             cd_type.setText(item.getCategory());
             cd_price.setText(String.valueOf(item.getAmount())+"원");
             cd_cycle.setText(item.getPaymentCycle()+" ");
-            cd_day.setText(item.getBillingDay()+"일");
+            cd_day.setText(LocalDate.parse(item.getStartPaymentDay()).getDayOfMonth()+"일");
             cd_nextpay.setText(calculateNextBillingDate(item));
             cd_pay_method.setText(item.getPaymentMethod());
             cd_memo.setText(item.getMemo());
@@ -96,7 +96,7 @@ public class HomeFragment extends Fragment {
             cd_type.setText(item.getCategory());
             cd_price.setText(String.valueOf(item.getAmount())+"원");
             cd_cycle.setText(item.getPaymentCycle()+" ");
-            cd_day.setText(item.getBillingDay()+"일");
+            cd_day.setText(LocalDate.parse(item.getStartPaymentDay()).getDayOfMonth()+"일");
             cd_nextpay.setText(calculateNextBillingDate(item));
             cd_pay_method.setText(item.getPaymentMethod());
             cd_memo.setText(item.getMemo());
