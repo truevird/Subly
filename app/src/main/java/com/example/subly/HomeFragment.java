@@ -19,11 +19,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 
 
 public class HomeFragment extends Fragment {
@@ -73,15 +76,16 @@ public class HomeFragment extends Fragment {
 
         adapter1 = new RecyclerviewAdapter1(requireContext(),data);
         RecyclerView recyclerView1 = view.findViewById(R.id.recyclerview1);
-        recyclerView1.setLayoutManager(new GridLayoutManager(requireContext(),1));
+        recyclerView1.setLayoutManager(new LinearLayoutManager(requireContext(),LinearLayoutManager.HORIZONTAL,false));
         recyclerView1.setAdapter(adapter1);
         adapter1.setmClickListener((view1, item) -> {
-            cd_text.setText(item.getName());
+                LocalDate today = LocalDate.parse(item.getStartPaymentDay());
+                cd_text.setText(item.getName());
             cd_type.setText(item.getCategory());
             cd_price.setText(String.valueOf(item.getAmount())+"원");
             cd_cycle.setText(item.getPaymentCycle()+" ");
-            cd_day.setText(item.getBillingDay()+"일");
-            cd_nextpay.setText(calculateNextBillingDate(item));
+            cd_day.setText(today.getDayOfMonth()+"일");
+            cd_nextpay.setText(item.getBillingDay());
             cd_pay_method.setText(item.getPaymentMethod());
             cd_memo.setText(item.getMemo());
             detailDialog.show();
@@ -91,12 +95,13 @@ public class HomeFragment extends Fragment {
         recyclerView2.setLayoutManager(new GridLayoutManager(requireContext(),1));
         recyclerView2.setAdapter(adapter2);
         adapter2.setmClickListener((view1, item) -> {
+            LocalDate today = LocalDate.parse(item.getStartPaymentDay());
             cd_text.setText(item.getName());
             cd_type.setText(item.getCategory());
             cd_price.setText(String.valueOf(item.getAmount())+"원");
             cd_cycle.setText(item.getPaymentCycle()+" ");
-            cd_day.setText(item.getBillingDay()+"일");
-            cd_nextpay.setText(calculateNextBillingDate(item));
+            cd_day.setText(today.getDayOfMonth()+"일");
+            cd_nextpay.setText(item.getBillingDay());
             cd_pay_method.setText(item.getPaymentMethod());
             cd_memo.setText(item.getMemo());
             detailDialog.show();
@@ -109,7 +114,7 @@ public class HomeFragment extends Fragment {
             LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) rv2.getLayoutParams();
             params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
             rv2.setLayoutParams(params);
-            more.setText("");
+            more.setVisibility(View.GONE);
 
 
         });
@@ -126,37 +131,25 @@ public class HomeFragment extends Fragment {
         adapter1.updateData(data);
         adapter2.updateData(data);
         if(data.size()<=3){
-            more.setText(" ");
+            more.setVisibility(View.GONE);
         }
 
-        Calendar today = Calendar.getInstance();
-        int currentDay = today.get(Calendar.DAY_OF_MONTH);
-        int currentMonth = today.get(Calendar.MONTH) + 1;
+        LocalDate today = LocalDate.now();
 
-        int year = today.get(Calendar.YEAR);
-        Calendar month = Calendar.getInstance();
-        int maxDay = month.getActualMaximum(Calendar.DAY_OF_MONTH);
         long totalAmount = 0;
         long paidAmount = 0;
         int paidCount = 0;
 
         for (Subscription item : data) {
             if (item.getSubscribeActive()==0) continue;
-            int dueDay = 0;
-            if ("매월".equalsIgnoreCase(item.getPaymentCycle())) {
-                totalAmount += item.getAmount();
-                dueDay = Math.min(Integer.parseInt(item.getBillingDay()), maxDay);
-            }
 
-            else if ("매년".equalsIgnoreCase(item.getPaymentCycle())) {
-                totalAmount += item.getAmount() / 12;
-                if (Integer.parseInt(item.getBillingMonth()) == currentMonth) {
-                    dueDay = Math.min(Integer.parseInt(item.getBillingDay()), maxDay);
-                }
-            }
-            if (dueDay > 0 && dueDay <= currentDay) {
-                paidCount++;
+            totalAmount += item.getAmount();
+
+            LocalDate dueday = LocalDate.parse(item.getBillingDay());
+
+            if(today.isAfter(dueday)){
                 paidAmount += item.getAmount();
+                paidCount++;
             }
         }
 
@@ -165,48 +158,11 @@ public class HomeFragment extends Fragment {
 
     }
     public String calculateNextBillingDate(Subscription item) {
-        Calendar target = getNextBillingCalendar(item);
-        int year = target.get(Calendar.YEAR);
-        int month = target.get(Calendar.MONTH) + 1;
-        int day = target.get(Calendar.DAY_OF_MONTH);
-        return year + "년 " + month + "월 " + day + "일";
-    }
-    private Calendar createPaymentDate(int year, int month, int billingDay) {
-        Calendar date = Calendar.getInstance();
-        date.clear();
-        date.set(year, month - 1, 1);
-        int maxDay = date.getActualMaximum(Calendar.DAY_OF_MONTH );
-        int validDay = Math.min(billingDay, maxDay);
-        date.set(Calendar.DAY_OF_MONTH, validDay);
-        return date;
-    }
-    private Calendar getNextBillingCalendar(Subscription item) {
-        Calendar today = Calendar.getInstance();
 
-        today.set(Calendar.HOUR_OF_DAY, 0);
-        today.set(Calendar.MINUTE, 0);
-        today.set(Calendar.SECOND, 0);
-        today.set(Calendar.MILLISECOND, 0);
-        int year = today.get(Calendar.YEAR);
-        int month = today.get(Calendar.MONTH) + 1;
-        int billingDay = Integer.parseInt(item.getBillingDay());
+        LocalDate date = LocalDate.parse(item.getBillingDay());
 
-        Calendar target= null;
-        if ("매월".equals(item.getPaymentCycle())) {
-            target = createPaymentDate(year, month, billingDay);
-            if (target.before(today)) {
-                Calendar nextMonth = (Calendar) today.clone();
-                nextMonth.add(Calendar.MONTH, 1);
-                target = createPaymentDate(nextMonth.get(Calendar.YEAR), nextMonth.get(Calendar.MONTH) + 1, billingDay);
-            }
-        }
-        else if ("매년".equals(item.getPaymentCycle())) {
-            int billingMonth = Integer.parseInt(item.getBillingMonth());
-            target = createPaymentDate( year, billingMonth, billingDay);
-            if (target.before(today)) {
-                target = createPaymentDate(year + 1, billingMonth, billingDay);
-            }
-        }
-        return target;
+        date.plusMonths(1);
+
+        return date.getYear() + "년 " + date.getMonthValue() + "월 " + date.getDayOfMonth() + "일";
     }
 }

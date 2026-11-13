@@ -13,8 +13,6 @@ public class Subscription {
         private String payment_cycle;
         // 구독 서비스 결제일
         private String billing_day;
-        // 구독 서비스 결제월
-        private String billing_month;
         // 구독 서비스 결제 시작일
         private String startPayment_day;
         // 구독 서비스 결제 수단
@@ -27,20 +25,35 @@ public class Subscription {
         private Integer alarm_active;
 
         public Subscription(Integer id, String name, String category, long amount, String payment_cycle, String billing_day,
-                     String billing_month, String startPayment_day, String payment_method, String memo,
-                     Integer subscribe_active, Integer alarm_active){
-            this.id = id;
-            this.name = name;
-            this.category = category;
-            this.amount = amount;
-            this.payment_cycle = payment_cycle;
-            this.billing_day = billing_day;
-            this.billing_month = billing_month;
-            this.startPayment_day = startPayment_day;
-            this.payment_method = payment_method;
-            this.memo = memo;
-            this.subscribe_active = subscribe_active;
-            this.alarm_active = alarm_active;
+                            String startPayment_day, String payment_method, String memo,
+                            Integer subscribe_active, Integer alarm_active){
+                this.id = id;
+                this.name = name;
+                this.category = category;
+                this.amount = amount;
+                this.payment_cycle = payment_cycle;
+                this.billing_day = billing_day;
+                this.startPayment_day = startPayment_day;
+                this.payment_method = payment_method;
+                this.memo = memo;
+                this.subscribe_active = subscribe_active;
+                this.alarm_active = alarm_active;
+        }
+
+        public Subscription(Integer id, String name, String category, long amount, String payment_cycle,
+                            String startPayment_day, String payment_method, String memo,
+                            Integer subscribe_active, Integer alarm_active){
+                this.id = id;
+                this.name = name;
+                this.category = category;
+                this.amount = amount;
+                this.payment_cycle = payment_cycle;
+                this.startPayment_day = startPayment_day;
+                this.payment_method = payment_method;
+                this.memo = memo;
+                this.subscribe_active = subscribe_active;
+                this.alarm_active = alarm_active;
+
         }
 
         public Integer getId() {
@@ -66,10 +79,6 @@ public class Subscription {
         public String getBillingDay() {
                 return billing_day;
         }
-
-        public String getBillingMonth() {
-                return billing_month;
-        } 
 
         public String getStartPaymentDay() {
                 return startPayment_day;

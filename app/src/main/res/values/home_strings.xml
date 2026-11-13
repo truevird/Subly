@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_upcoming_title">다가오는 결제</string>
+    <string name="home_upcoming_caption">가까운 순</string>
+    <string name="home_list_title">내 구독 목록</string>
+    <string name="home_list_caption">추가한 순서예요</string>
+    <string name="home_add">추가</string>
+    <string name="home_more">더보기</string>
+    <string name="home_more_count">%1$d개 더보기</string>
+    <string name="home_month_title">이번 달 구독료</string>
+    <string name="home_paid">결제 완료</string>
+    <string name="home_remaining">남은 결제</string>
+    <string name="home_unit_won">원</string>
+
+    <string name="home_empty_summary">아직 등록된 구독이 없어요</string>
+    <string name="home_empty_month_hint">구독을 추가하면 이번 달 결제 완료·남은 금액을 보여 드려요</string>
+    <string name="home_empty_upcoming">다음 결제 일정이 여기에 표시돼요</string>
+    <string name="home_empty_title">첫 구독을 추가해 보세요</string>
+    <string name="home_empty_body">넷플릭스, 유튜브 프리미엄처럼 매달 나가는 구독을 등록하면 결제일 전에 알려 드려요.</string>
+    <string name="home_empty_cta">구독 추가하기</string>
+
+    <string name="cd_add_subscription">구독 추가</string>
+    <string name="cd_alarm_toggle">결제일 알림</string>
+</resources>

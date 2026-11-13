@@ -23,22 +23,19 @@ public class DBHelper extends SQLiteOpenHelper {
 
         sqLiteDatabase.execSQL("create table Subscription " +
                 "(id integer primary key autoincrement, Name text, Category text, amount integer, " +
-                "payment_cycle text, billing_day text, billing_month text, startPayment_day text," +
+                "payment_cycle text, billing_day text, startPayment_day text," +
                 "payment_method text, memo text, subscribe_active integer, alarm_active integer);");
 
-        sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, billing_month, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
-                "VALUES ('넷플릭스', 'OTT', 4900, '매월', '15', '1', '2026-01-15', '신용카드', '공유 계정', 1, 1);");
+        sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
+                "VALUES ('넷플릭스', 'OTT', 4900, '매월', '2026-11-15', '2026-01-15', '신용카드', '공유 계정', 1, 1);");
 
 
-        sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, billing_month, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
-                "VALUES ('유튜브 프리미엄', 'OTT', 11900, '매월', '25', '1', '2026-07-25', '체크카드', '가족 공유', 1, 1);");
+        sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
+                "VALUES ('유튜브 프리미엄', 'OTT', 11900, '매월', '2026-11-25', '2026-01-25', '체크카드', '가족 공유', 1, 1);");
 
 
-        sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, billing_month, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
-                "VALUES ('ChatGPT Plus', 'AI', 58000, '매년', '12', '3', '2026-03-12', '카카오페이', '업무용', 1, 1);");
-
-        sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, billing_month, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
-                "VALUES ('Spotify', '음악', 3700, '매월', '10', '1', '2026-02-10', '네이버페이', ' ', 1, 1);");
+        sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
+                "VALUES ('ChatGPT Plus', 'AI', 5800, '매월', '2026-11-10', '2026-02-10', '카카오페이', '업무용', 1, 1);");
 
     }
 
@@ -46,6 +43,7 @@ public class DBHelper extends SQLiteOpenHelper {
     public void onUpgrade(SQLiteDatabase sqLiteDatabase, int i, int i1) {
 
     }
+    
     public List<Subscription> getAllSubscriptions() {
         List<Subscription> subList = new ArrayList<>();
         SQLiteDatabase db = this.getReadableDatabase();
@@ -61,7 +59,6 @@ public class DBHelper extends SQLiteOpenHelper {
                 long amount = getSafeLong(cursor, "amount");
                 String payment_cycle = getSafeString(cursor, "payment_cycle");
                 String billing_day = getSafeString(cursor, "billing_day");
-                String billing_month = getSafeString(cursor, "billing_month");
                 String startPayment_day = getSafeString(cursor, "startPayment_day");
                 String payment_method = getSafeString(cursor, "payment_method");
                 String memo = getSafeString(cursor, "memo");
@@ -70,7 +67,7 @@ public class DBHelper extends SQLiteOpenHelper {
 
                 Subscription subscription = new Subscription(
                         id, name, category, amount, payment_cycle, billing_day,
-                        billing_month, startPayment_day, payment_method, memo,
+                        startPayment_day, payment_method, memo,
                         subscribe_active, alarm_active
                 );
 
@@ -95,8 +92,4 @@ public class DBHelper extends SQLiteOpenHelper {
         int index = cursor.getColumnIndex(columnName);
         return (index != -1) ? cursor.getLong(index) : 0L;
     }
-
-
-
-
 }

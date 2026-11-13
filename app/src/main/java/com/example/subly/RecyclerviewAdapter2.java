@@ -70,13 +70,14 @@ public class RecyclerviewAdapter2 extends RecyclerView.Adapter<RecyclerviewAdapt
             });
             final boolean alarmtg [] = {true};
             alarm2 = itemView.findViewById(R.id.alarm2);
+            alarm2.setSelected(alarmtg[0]);
             alarm2.setOnClickListener(v -> {
                 if(alarmtg[0]){
-                    alarm2.setImageResource(android.R.drawable.arrow_down_float);
+                    alarm2.setSelected(false);
                     alarmtg[0] = false;
                 }
                 else{
-                    alarm2.setImageResource(android.R.drawable.arrow_up_float);
+                    alarm2.setSelected(true);
                     alarmtg[0] = true;
                 }
             });
