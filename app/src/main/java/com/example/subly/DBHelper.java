@@ -27,6 +27,17 @@ public class DBHelper extends SQLiteOpenHelper {
                 "payment_cycle text, billing_day text, startPayment_day text," +
                 "payment_method text, memo text, subscribe_active integer, alarm_active integer);");
 
+        sqLiteDatabase.execSQL("CREATE TABLE PaymentHistory (" +
+                "    id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "    subscription_id INTEGER NOT NULL," +
+                "    paid_date TEXT NOT NULL," +
+                "    paid_amount INTEGER NOT NULL," +
+                "    FOREIGN KEY (subscription_id)" +
+                "        REFERENCES Subscription(id)" +
+                "        ON DELETE RESTRICT" +
+                ");");
+
+        // 구독 정보 더미 데이터 추가
         sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
                 "VALUES ('넷플릭스', 'OTT', 4900, '매월', '2026-11-15', '2026-01-15', '신용카드', '공유 계정', 1, 1);");
 
@@ -37,6 +48,44 @@ public class DBHelper extends SQLiteOpenHelper {
 
         sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
                 "VALUES ('ChatGPT Plus', 'AI', 5800, '매월', '2026-11-10', '2026-02-10', '카카오페이', '업무용', 1, 1);");
+
+
+        // 구독 결제 더미 데이터 추가
+        sqLiteDatabase.execSQL(
+                "INSERT INTO PaymentHistory " +
+                        "(subscription_id, paid_date, paid_amount) " +
+                        "VALUES (1, '2026-10-15', 4900);"
+        );
+
+        sqLiteDatabase.execSQL(
+                "INSERT INTO PaymentHistory " +
+                        "(subscription_id, paid_date, paid_amount) " +
+                        "VALUES (1, '2026-09-15', 4900);"
+        );
+
+        sqLiteDatabase.execSQL(
+                "INSERT INTO PaymentHistory " +
+                        "(subscription_id, paid_date, paid_amount) " +
+                        "VALUES (2, '2026-10-25', 11900);"
+        );
+
+        sqLiteDatabase.execSQL(
+                "INSERT INTO PaymentHistory " +
+                        "(subscription_id, paid_date, paid_amount) " +
+                        "VALUES (2, '2026-09-25', 11900);"
+        );
+
+        sqLiteDatabase.execSQL(
+                "INSERT INTO PaymentHistory " +
+                        "(subscription_id, paid_date, paid_amount) " +
+                        "VALUES (3, '2026-11-10', 5800);"
+        );
+
+        sqLiteDatabase.execSQL(
+                "INSERT INTO PaymentHistory " +
+                        "(subscription_id, paid_date, paid_amount) " +
+                        "VALUES (3, '2026-10-10', 5800);"
+        );
 
     }
 
@@ -81,8 +130,8 @@ public class DBHelper extends SQLiteOpenHelper {
         return subList;
     }
 
-    // id를 통해서 해당 열 DB에서 삭제
-    public boolean deleteById(int id){
+    // id를 통해서 해당되는 Subscription 열 DB에서 삭제
+    public boolean deleteSubscriptionById(int id){
         SQLiteDatabase db = this.getWritableDatabase();
 
         int result = db.delete(
@@ -92,6 +141,22 @@ public class DBHelper extends SQLiteOpenHelper {
         );
 
         if(result == 1)
+            return true;
+        else
+            return false;
+    }
+
+    // subscription id를 통해서 해당되는 PaymentHistory 열 DB에서 삭제
+    public boolean deletePaymentHistoryById(int id){
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        int result = db.delete(
+                "PaymentHistory",
+                "subscription_id = ?",
+                new String[]{String.valueOf(id)}
+        );
+
+        if(result >= 1)
             return true;
         else
             return false;

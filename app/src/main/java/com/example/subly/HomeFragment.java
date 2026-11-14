@@ -85,7 +85,8 @@ public class HomeFragment extends Fragment {
             cd_memo.setText(item.getMemo());
 
             detailDialog.findViewById(R.id.cd_delete).setOnClickListener(v1 -> {
-                dbHelper.deleteById(item.getId());
+                dbHelper.deletePaymentHistoryById(item.getId());
+                dbHelper.deleteSubscriptionById(item.getId());
 
                 adapter1.updateData(dbHelper.getAllSubscriptions());
                 adapter2.updateData(dbHelper.getAllSubscriptions());
@@ -111,7 +112,8 @@ public class HomeFragment extends Fragment {
             cd_memo.setText(item.getMemo());
 
             detailDialog.findViewById(R.id.cd_delete).setOnClickListener(v1 -> {
-                dbHelper.deleteById(item.getId());
+                dbHelper.deletePaymentHistoryById(item.getId());
+                dbHelper.deleteSubscriptionById(item.getId());
 
                 adapter1.updateData(dbHelper.getAllSubscriptions());
                 adapter2.updateData(dbHelper.getAllSubscriptions());
