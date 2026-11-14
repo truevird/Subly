@@ -129,6 +129,59 @@ public class DBHelper extends SQLiteOpenHelper {
 
         return subList;
     }
+    public List<PaymentHistory> getPaymentHistories(
+            String startDate,
+            String endDate) {
+
+        List<PaymentHistory> list = new ArrayList<>();
+
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        String sql =
+                "SELECT h.id, h.subscription_id, " +
+                        "s.Name AS subscription_name, " +
+                        "s.Category AS category, " +
+                        "s.payment_method AS payment_method, " +
+                        "h.paid_date, h.paid_amount " +
+                        "FROM PaymentHistory h " +
+                        "LEFT JOIN Subscription s " +
+                        "ON h.subscription_id = s.id ";
+
+        String[] args = null;
+
+        if (startDate != null && endDate != null) {
+
+            sql += "WHERE h.paid_date >= ? AND h.paid_date < ? ";
+
+            args = new String[]{startDate, endDate};
+        }
+
+        sql += "ORDER BY h.paid_date DESC";
+
+        Cursor cursor = db.rawQuery(sql, args);
+
+        try {
+            while (cursor.moveToNext()) {
+
+                PaymentHistory history = new PaymentHistory(
+                        getSafeInt(cursor, "id"),
+                        getSafeInt(cursor, "subscription_id"),
+                        getSafeString(cursor, "subscription_name"),
+                        getSafeString(cursor, "category"),
+                        getSafeString(cursor, "payment_method"),
+                        getSafeString(cursor, "paid_date"),
+                        getSafeLong(cursor, "paid_amount")
+                );
+
+                list.add(history);
+            }
+        } finally {
+            cursor.close();
+        }
+
+        return list;
+    }
+
 
     // id를 통해서 해당되는 Subscription 열 DB에서 삭제
     public boolean deleteSubscriptionById(int id){

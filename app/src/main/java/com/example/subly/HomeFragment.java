@@ -1,5 +1,7 @@
 package com.example.subly;
 
+import static com.example.subly.MainActivity.getYearlyAmount;
+import static com.example.subly.MainActivity.formatAmount;
 import android.app.Dialog;
 import android.content.Context;
 import android.database.Cursor;
@@ -12,6 +14,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -22,10 +25,12 @@ import androidx.fragment.app.FragmentTransaction;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 
 
 public class HomeFragment extends Fragment {
@@ -43,6 +48,9 @@ public class HomeFragment extends Fragment {
     TextView cd_nextpay;
     TextView cd_pay_method;
     TextView cd_memo;
+    TextView summary;
+    ProgressBar progress;
+    NumberFormat nf = NumberFormat.getNumberInstance(Locale.KOREA);
 
     public HomeFragment(){
 
@@ -55,6 +63,7 @@ public class HomeFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.home_fragment,container,false);
         dbHelper = new DBHelper(requireContext());
+        summary = view.findViewById(R.id.summary);
 
         final Dialog detailDialog = new Dialog(requireContext());
         detailDialog.setContentView(R.layout.custom_dialog);
@@ -77,7 +86,8 @@ public class HomeFragment extends Fragment {
         adapter1.setmClickListener((view1, item) -> {
             cd_text.setText(item.getName());
             cd_type.setText(item.getCategory());
-            cd_price.setText(String.valueOf(item.getAmount())+"원");
+
+            cd_price.setText(nf.format(item.getAmount())+"원");
             cd_cycle.setText(item.getPaymentCycle()+" ");
             cd_day.setText(LocalDate.parse(item.getStartPaymentDay()).getDayOfMonth()+"일");
             cd_nextpay.setText(calculateNextBillingDate(item));
@@ -104,7 +114,7 @@ public class HomeFragment extends Fragment {
         adapter2.setmClickListener((view1, item) -> {
             cd_text.setText(item.getName());
             cd_type.setText(item.getCategory());
-            cd_price.setText(String.valueOf(item.getAmount())+"원");
+            cd_price.setText(nf.format(item.getAmount())+"원");
             cd_cycle.setText(item.getPaymentCycle()+" ");
             cd_day.setText(LocalDate.parse(item.getStartPaymentDay()).getDayOfMonth()+"일");
             cd_nextpay.setText(calculateNextBillingDate(item));
@@ -138,6 +148,8 @@ public class HomeFragment extends Fragment {
         });
         paid = view.findViewById(R.id.paid);
         total_price = view.findViewById(R.id.total_price);
+        progress = view.findViewById(R.id.progress);
+
 
         return view;
     }
@@ -156,23 +168,42 @@ public class HomeFragment extends Fragment {
 
         long totalAmount = 0;
         long paidAmount = 0;
-        int paidCount = 0;
+        int totalCount = 0;
+        long yearTotal = 0;
 
         for (Subscription item : data) {
             if (item.getSubscribeActive()==0) continue;
 
-            totalAmount += item.getAmount();
-
             LocalDate dueday = LocalDate.parse(item.getBillingDay());
+
+            if(item.getPaymentCycle().equals("매월")){
+                if(dueday.getMonth()==today.getMonth()){
+                    totalAmount += item.getAmount();
+                    totalCount++;
+                }
+            }
+            else if(item.getPaymentCycle().equals("매년")) {
+                if (dueday.getYear()== today.getYear()&&dueday.getMonth()==today.getMonth()){
+                    totalAmount += item.getAmount();
+                    totalCount++;
+                };
+            }
+
+
+
+            yearTotal += getYearlyAmount(item);
 
             if(today.isAfter(dueday)){
                 paidAmount += item.getAmount();
-                paidCount++;
+
             }
         }
 
-        paid.setText(String.valueOf(paidAmount)  );
-        total_price.setText(String.valueOf(totalAmount));
+        paid.setText(nf.format(paidAmount));
+        total_price.setText(nf.format(totalAmount));
+        summary.setText("구독 "+totalCount+"개 · 연간 예상 "+nf.format(yearTotal));
+        progress.setProgress((int)(((double) paidAmount/totalAmount)*100));
+
     }
     public String calculateNextBillingDate(Subscription item) {
 
@@ -182,4 +213,5 @@ public class HomeFragment extends Fragment {
 
         return date.getYear() + "년 " + date.getMonthValue() + "월 " + date.getDayOfMonth() + "일";
     }
+
 }

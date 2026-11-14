@@ -31,7 +31,6 @@
                 android:layout_centerVertical="true"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:visibility="gone"
                 tools:visibility="visible">
 
                 <ImageButton
@@ -257,7 +256,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:progressTint="@color/butter"
-                        tools:progress="294"
+                        tools:progress="194"
                         tools:rotation="215.2" />
 
                     <ProgressBar
@@ -266,6 +265,14 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:progressTint="@color/ink"
+                        tools:progress="96"
+                        tools:rotation="287.9" />
+                    <ProgressBar
+                        android:id="@+id/donut4"
+                        style="@style/Donut"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:progressTint="#CED4DA"
                         tools:progress="96"
                         tools:rotation="323.9" />
 
@@ -427,6 +434,49 @@
                             android:textAppearance="@style/Text.Legend.Bold"
                             tools:text="10,900원" />
                     </RelativeLayout>
+                    <RelativeLayout
+                        style="@style/Legend"
+                        android:layout_width="match_parent">
+
+                        <View
+                            android:id="@+id/dot4"
+                            style="@style/Dot"
+                            android:layout_alignParentStart="true"
+                            android:layout_centerVertical="true"
+                            android:backgroundTint="#CED4DA" />
+
+                        <TextView
+                            android:id="@+id/cat4"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="8dp"
+                            android:layout_toEndOf="@id/dot4"
+                            android:maxLines="1"
+                            android:textAppearance="@style/Text.Legend"
+                            tools:text="기타" />
+
+                        <TextView
+                            android:id="@+id/pct4"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignBaseline="@id/cat4"
+                            android:layout_marginStart="6dp"
+                            android:layout_toEndOf="@id/cat4"
+                            android:textAppearance="@style/Text.Small"
+                            tools:text="11%" />
+
+                        <TextView
+                            android:id="@+id/price4"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignBaseline="@id/cat4"
+                            android:layout_alignParentEnd="true"
+                            android:maxLines="1"
+                            android:textAppearance="@style/Text.Legend.Bold"
+                            tools:text="10,900원" />
+                    </RelativeLayout>
+
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
