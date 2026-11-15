@@ -272,7 +272,7 @@
                         style="@style/Donut"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:progressTint="#CED4DA"
+                        android:progressTint="@color/stone"
                         tools:progress="96"
                         tools:rotation="323.9" />
 
@@ -443,7 +443,7 @@
                             style="@style/Dot"
                             android:layout_alignParentStart="true"
                             android:layout_centerVertical="true"
-                            android:backgroundTint="#CED4DA" />
+                            android:backgroundTint="@color/stone" />
 
                         <TextView
                             android:id="@+id/cat4"
@@ -476,6 +476,18 @@
                             android:textAppearance="@style/Text.Legend.Bold"
                             tools:text="10,900원" />
                     </RelativeLayout>
+
+                    <TextView
+                        android:id="@+id/etc"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="18dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textAppearance="@style/Text.Small"
+                        android:visibility="gone"
+                        tools:text="독서 · 쇼핑 외 2개"
+                        tools:visibility="visible" />
 
                 </LinearLayout>
             </LinearLayout>

@@ -371,35 +371,64 @@ public class AnalyzeFragment extends Fragment {
 
         long[] amounts = new long[4];
         String[] categories = new String[4];
+        ArrayList<Integer> slots = new ArrayList<>();
+        ArrayList<Map.Entry<String, Long>> rest = new ArrayList<>();
 
-        int count = Math.min(3, entries.size());
-        for (int i = 0; i < count; i++) {
-            categories[i] = entries.get(i).getKey();
-            amounts[i] = entries.get(i).getValue();
+        for (Map.Entry<String, Long> entry : entries) {
+            if (slots.size() < 3 && !"기타".equals(entry.getKey())) {
+                int i = slots.size();
+                categories[i] = entry.getKey();
+                amounts[i] = entry.getValue();
+                slots.add(i);
+            } else {
+                rest.add(entry);
+            }
         }
+
+        TextView etc = view.findViewById(R.id.etc);
+        etc.setVisibility(View.GONE);
 
         // 네 번째 카테고리부터는 기타로 합산한다.
-        for (int i = 3; i < entries.size(); i++) {
-            amounts[3] += entries.get(i).getValue();
+        if (!rest.isEmpty()) {
+            ArrayList<String> merged = new ArrayList<>();
+            for (Map.Entry<String, Long> entry : rest) {
+                amounts[3] += entry.getValue();
+                if (!"기타".equals(entry.getKey())) {
+                    merged.add(entry.getKey());
+                }
+            }
+
+            if (rest.size() == 1 && merged.size() == 1) {
+                categories[3] = merged.get(0);
+            } else {
+                categories[3] = "기타";
+                if (!merged.isEmpty()) {
+                    String text = String.join(" · ", merged.subList(0, Math.min(2, merged.size())));
+                    if (rest.size() > 2) {
+                        text += " 외 " + (rest.size() - 2) + "개";
+                    }
+                    etc.setText(text);
+                    etc.setVisibility(View.VISIBLE);
+                }
+            }
+            slots.add(3);
         }
 
-        if (amounts[3] > 0) {
-            categories[3] = "기타";
-            count = 4;
-        }
-
-        int topPercent = (int) Math.round(amounts[0] * 100.0 / total);
+        int first = slots.get(0);
+        int topPercent = (int) Math.round(amounts[first] * 100.0 / total);
         centerPercent.setText(topPercent + "%");
-        centerName.setText(categories[0]);
-        topCategory.setText(categories[0]);
+        centerName.setText(categories[first]);
+        topCategory.setText(categories[first]);
 
         int currentProgress = 0;
         long currentAmount = 0;
+        int count = slots.size();
 
-        for (int i = 0; i < count; i++) {
+        for (int k = 0; k < count; k++) {
+            int i = slots.get(k);
             currentAmount += amounts[i];
 
-            int endProgress = (i == count - 1)
+            int endProgress = (k == count - 1)
                     ? 1000
                     : (int) Math.round(currentAmount * 1000.0 / total);
 
