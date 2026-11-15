@@ -6,6 +6,7 @@ import android.app.Dialog;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.icu.util.LocaleData;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -174,6 +175,9 @@ public class HomeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+
+        dbHelper.updateExpiredSubscription(LocalDate.now().toString());
+
         List<Subscription> data = dbHelper.getAllSubscriptions();
         adapter1.updateData(data);
         adapter2.updateData(data);
@@ -194,45 +198,53 @@ public class HomeFragment extends Fragment {
             more.setText(" ");
         }
 
-        LocalDate today = LocalDate.now();
-
         long totalAmount = 0;
         long paidAmount = 0;
         int totalCount = 0;
         long yearTotal = 0;
 
+        LocalDate today = LocalDate.now();
+        LocalDate monthStart = today.withDayOfMonth(1);
+        LocalDate nextMonthStart = monthStart.plusMonths(1);
+
+
+        // 해당 달에 이미 결제된 금액 합산
+        List<PaymentHistory> histories = dbHelper.getPaymentHistories(
+                monthStart.toString(),
+                nextMonthStart.toString()
+        );
+
+        for (PaymentHistory history : histories) {
+            paidAmount += history.getPaidAmount();
+        }
+
+        long remainingAmount = 0;
+
+        // 해당 달에 결제 되지 않은 금액 합산
         for (Subscription item : data) {
-            if (item.getSubscribeActive()==0) continue;
+            if (item.getSubscribeActive() != 1) continue;
 
-            LocalDate dueday = LocalDate.parse(item.getBillingDay());
-
-            if(item.getPaymentCycle().equals("매월")){
-                if(dueday.getMonth()==today.getMonth()){
-                    totalAmount += item.getAmount();
-                    totalCount++;
-                }
-            }
-            else if(item.getPaymentCycle().equals("매년")) {
-                if (dueday.getYear()== today.getYear()&&dueday.getMonth()==today.getMonth()){
-                    totalAmount += item.getAmount();
-                    totalCount++;
-                };
-            }
-
-
-
+            LocalDate nextDate = LocalDate.parse(item.getBillingDay());
             yearTotal += getYearlyAmount(item);
+            totalCount++;
 
-            if(today.isAfter(dueday)){
-                paidAmount += item.getAmount();
-
+            if (!nextDate.isBefore(today) && nextDate.isBefore(nextMonthStart)) {
+                remainingAmount += item.getAmount();
             }
         }
+
+        totalAmount = paidAmount + remainingAmount;
+
+        int percent;
+        if(totalAmount == 0)
+            percent = 0;
+        else
+            percent = (int) (paidAmount * 100 / totalAmount) ;
 
         paid.setText(nf.format(paidAmount));
         total_price.setText(nf.format(totalAmount));
         summary.setText("구독 "+totalCount+"개 · 연간 예상 "+nf.format(yearTotal));
-        progress.setProgress((int)(((double) paidAmount/totalAmount)*100));
+        progress.setProgress(percent);
 
     }
     public String calculateNextBillingDate(Subscription item) {
