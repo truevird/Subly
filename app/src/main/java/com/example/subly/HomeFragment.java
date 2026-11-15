@@ -23,10 +23,12 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.text.NumberFormat;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
@@ -50,6 +52,16 @@ public class HomeFragment extends Fragment {
     TextView cd_memo;
     TextView summary;
     ProgressBar progress;
+    TextView nextDday;
+    TextView nextTitle;
+    TextView nextInfo;
+    LinearLayout next;
+    LinearLayout nextEmpty;
+
+    Subscription nearestSubscription;
+
+
+
     NumberFormat nf = NumberFormat.getNumberInstance(Locale.KOREA);
 
     public HomeFragment(){
@@ -76,12 +88,17 @@ public class HomeFragment extends Fragment {
         cd_nextpay = detailDialog.findViewById(R.id.cd_nextpay);
         cd_pay_method = detailDialog.findViewById(R.id.cd_paymethod);
         cd_memo = detailDialog.findViewById(R.id.cd_memo);
+        nextDday = view.findViewById(R.id.next_dday);
+        nextTitle = view.findViewById(R.id.next_name);
+        nextInfo = view.findViewById(R.id.next_info);
+        next = view.findViewById(R.id.next);
+        nextEmpty = view.findViewById(R.id.next_empty);
 
         List<Subscription> data = dbHelper.getAllSubscriptions();
 
         adapter1 = new RecyclerviewAdapter1(requireContext(),data);
         RecyclerView recyclerView1 = view.findViewById(R.id.recyclerview1);
-        recyclerView1.setLayoutManager(new GridLayoutManager(requireContext(),1));
+        recyclerView1.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
         recyclerView1.setAdapter(adapter1);
         adapter1.setmClickListener((view1, item) -> {
             cd_text.setText(item.getName());
@@ -160,6 +177,19 @@ public class HomeFragment extends Fragment {
         List<Subscription> data = dbHelper.getAllSubscriptions();
         adapter1.updateData(data);
         adapter2.updateData(data);
+        Subscription nearest = adapter1.getFirstItem();
+
+        if (nearest == null) {
+            next.setVisibility(View.GONE);
+            nextEmpty.setVisibility(View.VISIBLE);
+        } else {
+            next.setVisibility(View.VISIBLE);
+            nextEmpty.setVisibility(View.GONE);
+            nextDday.setText(adapter1.calculateDday(nearest));
+            nextTitle.setText(nearest.getName() + " 결제 예정");
+            LocalDate date = LocalDate.parse(nearest.getBillingDay());
+            nextInfo.setText(date.getMonthValue() + "월 " + date.getDayOfMonth() + "일 · " + nf.format(nearest.getAmount()) + "원");
+        }
         if(data.size()<=3){
             more.setText(" ");
         }
@@ -211,5 +241,4 @@ public class HomeFragment extends Fragment {
 
         return date.getYear() + "년 "  + date.getMonthValue() + "월 " + date.getDayOfMonth() + "일";
     }
-
 }

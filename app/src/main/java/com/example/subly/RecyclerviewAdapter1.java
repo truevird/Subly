@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.text.NumberFormat;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -135,6 +136,15 @@ public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapt
 
         return "D-" + diffDays;
     }
+    public Subscription getFirstItem() {
+
+        if (mData.isEmpty()) {
+            return null;
+        }
+
+        return mData.get(0);
+    }
+
 
 
 }

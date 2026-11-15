@@ -320,6 +320,7 @@
             android:overScrollMode="never"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             tools:itemCount="3"
+            android:orientation="horizontal"
             tools:listitem="@layout/item1" />
 
         <LinearLayout
