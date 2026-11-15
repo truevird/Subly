@@ -209,9 +209,7 @@ public class HomeFragment extends Fragment {
 
         LocalDate date = LocalDate.parse(item.getBillingDay());
 
-        date.plusMonths(1);
-
-        return date.getYear() + "년 " + date.getMonthValue() + "월 " + date.getDayOfMonth() + "일";
+        return date.getYear() + "년 "  + date.getMonthValue() + "월 " + date.getDayOfMonth() + "일";
     }
 
 }

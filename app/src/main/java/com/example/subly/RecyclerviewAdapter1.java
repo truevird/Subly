@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.text.NumberFormat;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -119,8 +120,6 @@ public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapt
 
         LocalDate date = LocalDate.parse(item.getBillingDay());
 
-        date.plusMonths(1);
-
         return date.getYear() + "년 " + date.getMonthValue() + "월 " + date.getDayOfMonth() + "일";
     }
     public String calculateDday(Subscription item) {
@@ -128,7 +127,7 @@ public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapt
         LocalDate date = LocalDate.parse(item.getBillingDay());
         LocalDate today = LocalDate.now();
 
-        int diffDays = date.getDayOfMonth() - today.getDayOfMonth();
+        long diffDays = ChronoUnit.DAYS.between(today, date);
 
         if (diffDays == 0) {
             return "D-Day";
