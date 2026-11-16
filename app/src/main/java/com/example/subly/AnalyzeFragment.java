@@ -230,9 +230,7 @@ public class AnalyzeFragment extends Fragment {
         List<PaymentHistory> histories = dbHelper.getPaymentHistories(monthStart.toString(), nextMonthStart.toString());
         long totalYearAmount = 0;
 
-        for (PaymentHistory history : histories) {
-            totalYearAmount +=history.getPaidAmount();
-        }
+
 
 
         for (Subscription item : allSubscriptions) {
