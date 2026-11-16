@@ -1,5 +1,7 @@
 package com.example.subly;
 
+import java.time.LocalDate;
+
 public class Subscription {
 
         private Integer id;
@@ -40,10 +42,11 @@ public class Subscription {
                 this.alarm_active = alarm_active;
         }
 
-        public Subscription(Integer id, String name, String category, long amount, String payment_cycle,
+        public Subscription(String name, String category, long amount, String payment_cycle,
                             String startPayment_day, String payment_method, String memo,
                             Integer subscribe_active, Integer alarm_active){
-                this.id = id;
+
+                this.id = null;
                 this.name = name;
                 this.category = category;
                 this.amount = amount;
@@ -54,6 +57,15 @@ public class Subscription {
                 this.subscribe_active = subscribe_active;
                 this.alarm_active = alarm_active;
 
+                LocalDate date = LocalDate.parse(startPayment_day);
+
+                if(payment_cycle.equals("매월")){
+                        date = date.plusMonths(1);
+                }else if (payment_cycle.equals("매년")){
+                        date = date.plusYears(1);
+                }
+
+                this.billing_day = date.toString();
         }
 
         public Integer getId() {

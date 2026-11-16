@@ -1,11 +1,642 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Screen"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#E7E7E7">
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="분석 화면 입니다."></TextView>
+    android:layout_height="match_parent">
 
-</FrameLayout>
+    <LinearLayout
+        style="@style/Page"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/header_h">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:text="@string/analyze"
+                android:textAppearance="@style/Text.Logo" />
+
+            <LinearLayout
+                android:id="@+id/month_box"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                tools:visibility="visible">
+
+                <ImageButton
+                    android:id="@+id/prev"
+                    style="@style/Step"
+                    android:contentDescription="@string/cd_prev"
+                    android:src="@drawable/ic_prev" />
+
+                <TextView
+                    android:id="@+id/month"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/Text.Title"
+                    tools:text="2026년 11월" />
+
+                <ImageButton
+                    android:id="@+id/next"
+                    style="@style/Step"
+                    android:contentDescription="@string/cd_next"
+                    android:enabled="false"
+                    android:src="@drawable/ic_next"
+                    app:tint="@color/dust" />
+            </LinearLayout>
+        </RelativeLayout>
+
+        <LinearLayout
+            style="@style/Report.Violet"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/month_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/this_month"
+                android:textAppearance="@style/Text.Sub.OnViolet" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:baselineAligned="true"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/total"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/Text.Big.OnViolet"
+                    tools:text="104,400" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="2dp"
+                    android:text="@string/won"
+                    android:textAppearance="@style/Text.Unit.OnViolet" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/diff"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textAppearance="@style/Text.Sub.OnViolet"
+                tools:text="지난달보다 62,000원 늘었어요" />
+
+            <LinearLayout
+                android:id="@+id/chart"
+                android:layout_width="match_parent"
+                android:layout_height="86dp"
+                android:layout_marginTop="20dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout style="@style/Column">
+
+                    <View
+                        android:id="@+id/bar1"
+                        style="@style/Bar"
+                        android:layout_height="0dp"
+                        tools:layout_height="17dp" />
+
+                    <TextView
+                        android:id="@+id/label1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textAppearance="@style/Text.Chart"
+                        tools:text="6월" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Column">
+
+                    <View
+                        android:id="@+id/bar2"
+                        style="@style/Bar"
+                        android:layout_height="0dp"
+                        tools:layout_height="17dp" />
+
+                    <TextView
+                        android:id="@+id/label2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textAppearance="@style/Text.Chart"
+                        tools:text="7월" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Column">
+
+                    <View
+                        android:id="@+id/bar3"
+                        style="@style/Bar"
+                        android:layout_height="0dp"
+                        tools:layout_height="26dp" />
+
+                    <TextView
+                        android:id="@+id/label3"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textAppearance="@style/Text.Chart"
+                        tools:text="8월" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Column">
+
+                    <View
+                        android:id="@+id/bar4"
+                        style="@style/Bar"
+                        android:layout_height="0dp"
+                        tools:layout_height="26dp" />
+
+                    <TextView
+                        android:id="@+id/label4"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textAppearance="@style/Text.Chart"
+                        tools:text="9월" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Column">
+
+                    <View
+                        android:id="@+id/bar5"
+                        style="@style/Bar"
+                        android:layout_height="0dp"
+                        tools:layout_height="26dp" />
+
+                    <TextView
+                        android:id="@+id/label5"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textAppearance="@style/Text.Chart"
+                        tools:text="10월" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Column">
+
+                    <View
+                        android:id="@+id/bar6"
+                        style="@style/Bar.Now"
+                        android:layout_height="0dp"
+                        tools:layout_height="64dp" />
+
+                    <TextView
+                        android:id="@+id/label6"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textAppearance="@style/Text.Chart.Bold"
+                        tools:text="11월" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Report"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/top_category"
+                android:textAppearance="@style/Text.Sub.Gray" />
+
+            <TextView
+                android:id="@+id/category"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textAppearance="@style/Text.Value"
+                tools:text="디자인" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:baselineAligned="false"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="@dimen/donut"
+                    android:layout_height="@dimen/donut">
+
+                    <ProgressBar
+                        android:id="@+id/donut1"
+                        style="@style/Donut"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:progressTint="@color/violet_strong"
+                        tools:progress="586"
+                        tools:rotation="1.4" />
+
+                    <ProgressBar
+                        android:id="@+id/donut2"
+                        style="@style/Donut"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:progressTint="@color/butter"
+                        tools:progress="194"
+                        tools:rotation="215.2" />
+
+                    <ProgressBar
+                        android:id="@+id/donut3"
+                        style="@style/Donut"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:progressTint="@color/ink"
+                        tools:progress="96"
+                        tools:rotation="287.9" />
+                    <ProgressBar
+                        android:id="@+id/donut4"
+                        style="@style/Donut"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:progressTint="@color/stone"
+                        tools:progress="96"
+                        tools:rotation="323.9" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/percent"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/Text.Head"
+                            tools:text="59%" />
+
+                        <TextView
+                            android:id="@+id/percent_name"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/Text.Small"
+                            tools:text="디자인" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="20dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <RelativeLayout
+                        style="@style/Legend"
+                        android:layout_width="match_parent">
+
+                        <View
+                            android:id="@+id/dot1"
+                            style="@style/Dot"
+                            android:layout_alignParentStart="true"
+                            android:layout_centerVertical="true"
+                            android:backgroundTint="@color/violet_strong" />
+
+                        <TextView
+                            android:id="@+id/cat1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="8dp"
+                            android:layout_toEndOf="@id/dot1"
+                            android:maxLines="1"
+                            android:textAppearance="@style/Text.Legend"
+                            tools:text="디자인" />
+
+                        <TextView
+                            android:id="@+id/pct1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignBaseline="@id/cat1"
+                            android:layout_marginStart="6dp"
+                            android:layout_toEndOf="@id/cat1"
+                            android:textAppearance="@style/Text.Small"
+                            tools:text="59%" />
+
+                        <TextView
+                            android:id="@+id/price1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignBaseline="@id/cat1"
+                            android:layout_alignParentEnd="true"
+                            android:maxLines="1"
+                            android:textAppearance="@style/Text.Legend.Bold"
+                            tools:text="62,000원" />
+                    </RelativeLayout>
+
+                    <RelativeLayout
+                        style="@style/Legend"
+                        android:layout_width="match_parent">
+
+                        <View
+                            android:id="@+id/dot2"
+                            style="@style/Dot"
+                            android:layout_alignParentStart="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/dot_butter" />
+
+                        <TextView
+                            android:id="@+id/cat2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="8dp"
+                            android:layout_toEndOf="@id/dot2"
+                            android:maxLines="1"
+                            android:textAppearance="@style/Text.Legend"
+                            tools:text="OTT" />
+
+                        <TextView
+                            android:id="@+id/pct2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignBaseline="@id/cat2"
+                            android:layout_marginStart="6dp"
+                            android:layout_toEndOf="@id/cat2"
+                            android:textAppearance="@style/Text.Small"
+                            tools:text="30%" />
+
+                        <TextView
+                            android:id="@+id/price2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignBaseline="@id/cat2"
+                            android:layout_alignParentEnd="true"
+                            android:maxLines="1"
+                            android:textAppearance="@style/Text.Legend.Bold"
+                            tools:text="31,500원" />
+                    </RelativeLayout>
+
+                    <RelativeLayout
+                        style="@style/Legend"
+                        android:layout_width="match_parent">
+
+                        <View
+                            android:id="@+id/dot3"
+                            style="@style/Dot"
+                            android:layout_alignParentStart="true"
+                            android:layout_centerVertical="true"
+                            android:backgroundTint="@color/ink" />
+
+                        <TextView
+                            android:id="@+id/cat3"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="8dp"
+                            android:layout_toEndOf="@id/dot3"
+                            android:maxLines="1"
+                            android:textAppearance="@style/Text.Legend"
+                            tools:text="음악" />
+
+                        <TextView
+                            android:id="@+id/pct3"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignBaseline="@id/cat3"
+                            android:layout_marginStart="6dp"
+                            android:layout_toEndOf="@id/cat3"
+                            android:textAppearance="@style/Text.Small"
+                            tools:text="11%" />
+
+                        <TextView
+                            android:id="@+id/price3"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignBaseline="@id/cat3"
+                            android:layout_alignParentEnd="true"
+                            android:maxLines="1"
+                            android:textAppearance="@style/Text.Legend.Bold"
+                            tools:text="10,900원" />
+                    </RelativeLayout>
+                    <RelativeLayout
+                        style="@style/Legend"
+                        android:layout_width="match_parent">
+
+                        <View
+                            android:id="@+id/dot4"
+                            style="@style/Dot"
+                            android:layout_alignParentStart="true"
+                            android:layout_centerVertical="true"
+                            android:backgroundTint="@color/stone" />
+
+                        <TextView
+                            android:id="@+id/cat4"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="8dp"
+                            android:layout_toEndOf="@id/dot4"
+                            android:maxLines="1"
+                            android:textAppearance="@style/Text.Legend"
+                            tools:text="기타" />
+
+                        <TextView
+                            android:id="@+id/pct4"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignBaseline="@id/cat4"
+                            android:layout_marginStart="6dp"
+                            android:layout_toEndOf="@id/cat4"
+                            android:textAppearance="@style/Text.Small"
+                            tools:text="11%" />
+
+                        <TextView
+                            android:id="@+id/price4"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignBaseline="@id/cat4"
+                            android:layout_alignParentEnd="true"
+                            android:maxLines="1"
+                            android:textAppearance="@style/Text.Legend.Bold"
+                            tools:text="10,900원" />
+                    </RelativeLayout>
+
+                    <TextView
+                        android:id="@+id/etc"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="18dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textAppearance="@style/Text.Small"
+                        android:visibility="gone"
+                        tools:text="독서 · 쇼핑 외 2개"
+                        tools:visibility="visible" />
+
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Report.Butter"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/yearly"
+                android:textAppearance="@style/Text.Sub" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:baselineAligned="true"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/year"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/Text.Total"
+                    tools:text="1,252,800" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="2dp"
+                    android:text="@string/won"
+                    android:textAppearance="@style/Text.Total.Unit" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/day"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textAppearance="@style/Text.Sub"
+                tools:text="하루에 3,480원꼴이에요" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Report.Ink"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/top_pay"
+                android:textAppearance="@style/Text.Sub.OnInk" />
+
+            <TextView
+                android:id="@+id/pay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textAppearance="@style/Text.Value.OnInk"
+                tools:text="신용카드" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/pay_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:nestedScrollingEnabled="false"
+                android:overScrollMode="never"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                tools:itemCount="3"
+                tools:listitem="@layout/item3" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/Report"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/top_sub"
+                android:textAppearance="@style/Text.Sub.Gray" />
+
+            <TextView
+                android:id="@+id/top"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textAppearance="@style/Text.Value"
+                tools:text="Adobe" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rank_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:nestedScrollingEnabled="false"
+                android:overScrollMode="never"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                tools:itemCount="4"
+                tools:listitem="@layout/item4" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/empty"
+            style="@style/Empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:visibility="gone">
+
+            <ImageView
+                style="@style/Badge.Big"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:src="@drawable/ic_chart" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:text="@string/no_data"
+                android:textAppearance="@style/Text.Head" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:maxWidth="300dp"
+                android:text="@string/no_data_body"
+                android:textAppearance="@style/Text.Body.Gray" />
+
+            <Button
+                android:id="@+id/empty_add"
+                style="@style/Btn"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/empty_add" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

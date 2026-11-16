@@ -6,9 +6,11 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -17,6 +19,7 @@ import androidx.fragment.app.Fragment;
 public class AddSubFragment extends Fragment implements View.OnClickListener{
 
     Subscription subscription;
+    DBHelper dbHelper;
 
     public AddSubFragment(){
 
@@ -57,21 +60,37 @@ public class AddSubFragment extends Fragment implements View.OnClickListener{
 
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         cycle_spinner.setAdapter(adapter);
+
+        view.findViewById(R.id.AddSub_Button).setOnClickListener(this);
     }
 
     @Override
     public void onClick(View view) {
 
+        Subscription subscription;
+
         if(view.getId() == R.id.AddSub_Button){
-            String name = ((EditText) view.findViewById(R.id.AddSub_subscribeName)).getText().toString();
-            long amount = Integer.valueOf(((EditText) view.findViewById(R.id.AddSub_subscribeAmount)).getText().toString());
-            String category = ((Spinner) view.findViewById(R.id.spinner_subscribeCategory)).getSelectedItem().toString();
-            String cycle = ((Spinner) view.findViewById(R.id.spinner_subscribePayCycle)).getSelectedItem().toString();
-            String payStartDay = ((EditText) view.findViewById(R.id.AddSub_subscribePaymentStartDay)).getText().toString();
-            String paymentMethod = ((EditText) view.findViewById(R.id.AddSub_subscribePaymentMethod)).getText().toString();
-            String memo = ((EditText) view.findViewById(R.id.AddSub_subscribeMemo)).getText().toString();
-            int subscribeActive = ((CheckBox) view.findViewById(R.id.AddSub_subscribeActive)).isChecked() ? 1 : 0;
-            int alarmActive = ((CheckBox) view.findViewById(R.id.AddSub_subscribeAlarmActivate)).isChecked() ? 1 : 0;
+
+            View root = requireView();
+            dbHelper = new DBHelper(requireContext());
+
+            String name = ((EditText) root.findViewById(R.id.AddSub_subscribeName)).getText().toString();
+            long amount = Integer.valueOf(((EditText) root.findViewById(R.id.AddSub_subscribeAmount)).getText().toString());
+            String category = ((Spinner) root.findViewById(R.id.spinner_subscribeCategory)).getSelectedItem().toString();
+            String cycle = ((Spinner) root.findViewById(R.id.spinner_subscribePayCycle)).getSelectedItem().toString();
+            String payStartDay = ((EditText) root.findViewById(R.id.AddSub_subscribePaymentStartDay)).getText().toString();
+            String paymentMethod = ((EditText) root.findViewById(R.id.AddSub_subscribePaymentMethod)).getText().toString();
+            String memo = ((EditText) root.findViewById(R.id.AddSub_subscribeMemo)).getText().toString();
+            int subscribeActive = ((CheckBox) root.findViewById(R.id.AddSub_subscribeActive)).isChecked() ? 1 : 0;
+            int alarmActive = ((CheckBox) root.findViewById(R.id.AddSub_subscribeAlarmActivate)).isChecked() ? 1 : 0;
+
+            subscription = new Subscription(name, category, amount, cycle, payStartDay, paymentMethod, memo, subscribeActive, alarmActive);
+
+            if(dbHelper.insertSubscription(subscription)){
+                Toast.makeText(requireContext().getApplicationContext(),"생성 성공", Toast.LENGTH_SHORT).show();
+            }else{
+                Toast.makeText(requireContext().getApplicationContext(),"생성 실패", Toast.LENGTH_SHORT).show();
+            }
         }
     }
 }

@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="18dp"
-    android:height="18dp"
+    android:width="22dp"
+    android:height="22dp"
+    android:tint="@color/tab_color"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:pathData="M9,6L15,12L9,18"
+        android:pathData="M6,20L6,13M12,20L12,5M18,20L18,10"
         android:fillColor="#00000000"
-        android:strokeColor="@color/subly_ink"
-        android:strokeWidth="2.2"
+        android:strokeColor="@android:color/white"
+        android:strokeWidth="1.9"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>

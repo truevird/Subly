@@ -10,13 +10,17 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.text.NumberFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class RecyclerviewAdapter2 extends RecyclerView.Adapter<RecyclerviewAdapter2.ViewHolder>{
     private final Context context;
     private final List<Subscription> mData = new ArrayList<>();
     private ItemClickListener mClickListener;
+    NumberFormat nf = NumberFormat.getNumberInstance(Locale.KOREA);
     public RecyclerviewAdapter2(Context context, List<Subscription> data){
         this.context = context;
         this.mData.addAll(data);
@@ -34,9 +38,10 @@ public class RecyclerviewAdapter2 extends RecyclerView.Adapter<RecyclerviewAdapt
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Subscription item = mData.get(position);
         holder.name.setText(item.getName());
-        holder.cycle.setText(String.valueOf("-"+item.getPaymentCycle()+" "+String.valueOf(item.getBillingDay()))+"일");
+        holder.cycle.setText(String.valueOf("-"+item.getPaymentCycle()+" ")
+                +String.valueOf(LocalDate.parse(item.getStartPaymentDay()).getDayOfMonth())+"일");
         holder.cycle2.setText(String.valueOf(item.getBillingDay()));
-        holder.amount.setText(String.valueOf(item.getAmount())+"원");
+        holder.amount.setText(nf.format(item.getAmount())+"원");
 
     }
 

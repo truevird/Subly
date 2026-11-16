@@ -1,10 +1,13 @@
 package com.example.subly;
 
+import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.database.sqlite.SQLiteStatement;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,6 +29,17 @@ public class DBHelper extends SQLiteOpenHelper {
                 "payment_cycle text, billing_day text, startPayment_day text," +
                 "payment_method text, memo text, subscribe_active integer, alarm_active integer);");
 
+        sqLiteDatabase.execSQL("CREATE TABLE PaymentHistory (" +
+                "    id INTEGER PRIMARY KEY AUTOINCREMENT," +
+                "    subscription_id INTEGER NOT NULL," +
+                "    paid_date TEXT NOT NULL," +
+                "    paid_amount INTEGER NOT NULL," +
+                "    FOREIGN KEY (subscription_id)" +
+                "        REFERENCES Subscription(id)" +
+                "        ON DELETE RESTRICT" +
+                ");");
+
+        // 구독 정보 더미 데이터 추가
         sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
                 "VALUES ('넷플릭스', 'OTT', 4900, '매월', '2026-11-15', '2026-01-15', '신용카드', '공유 계정', 1, 1);");
 
@@ -36,6 +50,45 @@ public class DBHelper extends SQLiteOpenHelper {
 
         sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
                 "VALUES ('ChatGPT Plus', 'AI', 5800, '매월', '2026-11-10', '2026-02-10', '카카오페이', '업무용', 1, 1);");
+
+
+        // 구독 결제 더미 데이터 추가
+
+        sqLiteDatabase.execSQL(
+                "INSERT INTO PaymentHistory " +
+                        "(subscription_id, paid_date, paid_amount) " +
+                        "VALUES (1, '2026-09-15', 4900);"
+        );
+
+        sqLiteDatabase.execSQL(
+                "INSERT INTO PaymentHistory " +
+                        "(subscription_id, paid_date, paid_amount) " +
+                        "VALUES (1, '2026-10-15', 4900);"
+        );
+
+        sqLiteDatabase.execSQL(
+                "INSERT INTO PaymentHistory " +
+                        "(subscription_id, paid_date, paid_amount) " +
+                        "VALUES (2, '2026-09-25', 11900);"
+        );
+
+        sqLiteDatabase.execSQL(
+                "INSERT INTO PaymentHistory " +
+                        "(subscription_id, paid_date, paid_amount) " +
+                        "VALUES (2, '2026-10-25', 11900);"
+        );
+
+        sqLiteDatabase.execSQL(
+                "INSERT INTO PaymentHistory " +
+                        "(subscription_id, paid_date, paid_amount) " +
+                        "VALUES (3, '2026-09-10', 5800);"
+        );
+
+        sqLiteDatabase.execSQL(
+                "INSERT INTO PaymentHistory " +
+                        "(subscription_id, paid_date, paid_amount) " +
+                        "VALUES (3, '2026-10-10', 5800);"
+        );
 
     }
 
@@ -79,6 +132,193 @@ public class DBHelper extends SQLiteOpenHelper {
 
         return subList;
     }
+    public List<PaymentHistory> getPaymentHistories(
+            String startDate,
+            String endDate) {
+
+        List<PaymentHistory> list = new ArrayList<>();
+
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        String sql =
+                "SELECT h.id, h.subscription_id, " +
+                        "s.Name AS subscription_name, " +
+                        "s.Category AS category, " +
+                        "s.payment_method AS payment_method, " +
+                        "h.paid_date, h.paid_amount " +
+                        "FROM PaymentHistory h " +
+                        "LEFT JOIN Subscription s " +
+                        "ON h.subscription_id = s.id ";
+
+        String[] args = null;
+
+        if (startDate != null && endDate != null) {
+
+            sql += "WHERE h.paid_date >= ? AND h.paid_date < ? ";
+
+            args = new String[]{startDate, endDate};
+        }
+
+        sql += "ORDER BY h.paid_date DESC";
+
+        Cursor cursor = db.rawQuery(sql, args);
+
+        try {
+            while (cursor.moveToNext()) {
+
+                PaymentHistory history = new PaymentHistory(
+                        getSafeInt(cursor, "id"),
+                        getSafeInt(cursor, "subscription_id"),
+                        getSafeString(cursor, "subscription_name"),
+                        getSafeString(cursor, "category"),
+                        getSafeString(cursor, "payment_method"),
+                        getSafeString(cursor, "paid_date"),
+                        getSafeLong(cursor, "paid_amount")
+                );
+
+                list.add(history);
+            }
+        } finally {
+            cursor.close();
+        }
+
+        return list;
+    }
+
+
+    // id를 통해서 해당되는 Subscription 열 DB에서 삭제
+    public boolean deleteSubscriptionById(int id){
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        int result = db.delete(
+                "Subscription",
+                "id = ?",
+                new String[]{String.valueOf(id)}
+        );
+
+        if(result == 1)
+            return true;
+        else
+            return false;
+    }
+
+    // subscription id를 통해서 해당되는 PaymentHistory 열 DB에서 삭제
+    public boolean deletePaymentHistoryById(int id){
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        int result = db.delete(
+                "PaymentHistory",
+                "subscription_id = ?",
+                new String[]{String.valueOf(id)}
+        );
+
+        if(result >= 1)
+            return true;
+        else
+            return false;
+    }
+
+    // Subscription 객체를 DB에 삽입
+    public boolean insertSubscription(Subscription subscription){
+
+        SQLiteDatabase db = this.getWritableDatabase();
+        SQLiteStatement stmt = null;
+        boolean result;
+
+        try {
+
+            String sql = "INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            stmt = db.compileStatement(sql);
+
+            stmt.bindString(1, subscription.getName());
+            stmt.bindString(2, subscription.getCategory());
+            stmt.bindLong(3, subscription.getAmount());
+            stmt.bindString(4, subscription.getPaymentCycle());
+            stmt.bindString(5, subscription.getBillingDay());
+            stmt.bindString(6, subscription.getStartPaymentDay());
+            stmt.bindString(7, subscription.getPaymentMethod());
+            stmt.bindString(8, subscription.getMemo());
+            stmt.bindLong(9, subscription.getSubscribeActive());
+            stmt.bindLong(10, subscription.getAlarmActive());
+
+            long rowId = stmt.executeInsert();
+
+            if(rowId != -1)
+                result = true;
+            else
+                result = false;
+
+        } finally {
+            if (stmt != null) {
+                stmt.close();
+            }
+        }
+        return result;
+    }
+
+    public void updateExpiredSubscription(String today){
+
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        Cursor cursor = db.query(
+                "Subscription",
+                new String[]{"id", "amount", "payment_cycle",  "billing_day"},
+                "subscribe_active = ? AND billing_day < ?",
+                new String[]{"1", today},
+                null,
+                null,
+                null
+        );
+
+        while(cursor.moveToNext()){
+            Integer id = getSafeInt(cursor, "id");
+            long amount = getSafeLong(cursor, "amount");
+            String payment_cycle = getSafeString(cursor, "payment_cycle");
+            String billing_day = getSafeString(cursor, "billing_day");
+
+            LocalDate next_billing_day = LocalDate.parse(billing_day);
+
+            if("매월".equals(payment_cycle)){
+                next_billing_day = next_billing_day.plusMonths(1);
+            }
+
+            if("매년".equals(payment_cycle)){
+                next_billing_day = next_billing_day.plusYears(1);
+            }
+
+            insertPaymentHistory(id, billing_day, amount);
+
+            ContentValues contentValues = new ContentValues();
+            contentValues.put("billing_day", next_billing_day.toString());
+
+            db.update("Subscription", contentValues, "id = ?", new String[]{id.toString()});
+        }
+    }
+
+    // Subscription에 해당되는 PaymentHistory 추가
+    public boolean insertPaymentHistory(Integer subscription_id, String paid_date, long paid_amount){
+
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        ContentValues contentValues = new ContentValues();
+        contentValues.put("subscription_id", subscription_id);
+        contentValues.put("paid_date", paid_date);
+        contentValues.put("paid_amount", paid_amount);
+
+        long result = db.insert(
+                "PaymentHistory",
+                null,
+                contentValues
+        );
+
+        if(result != -1)
+            return true;
+        else
+            return false;
+    }
+
+
 
     private String getSafeString(Cursor cursor, String columnName) {
         int index = cursor.getColumnIndex(columnName);

@@ -72,13 +72,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="결제 시작일"
+            android:digits="0123456789-"
             android:padding="5dp"
             />
         <EditText
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:padding="10dp"
-            android:hint="1970-00-00"
+            android:hint="2026-11-11"
             android:inputType="date"
             android:id="@+id/AddSub_subscribePaymentStartDay"
             />

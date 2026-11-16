@@ -1,30 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    style="@style/Widget.Subly.Card.Upcoming"
-    android:layout_width="match_parent"
-    android:layout_height="@dimen/item_height">
-
-    <TextView
-        android:id="@+id/avatar1"
-        style="@style/Widget.Subly.Avatar"
-        android:layout_width="@dimen/avatar_size"
-        android:layout_height="@dimen/avatar_size"
-        tools:text="N" />
+    style="@style/Item"
+    android:layout_width="150dp"
+    android:layout_height="150dp"
+    android:padding="10dp"
+    android:layout_marginRight="10dp">
 
     <LinearLayout
-        android:layout_width="0dp"
+        android:id="@+id/top_layout"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/avatar1"
+            style="@style/Avatar"
+            android:layout_width="@dimen/avatar"
+            android:layout_height="@dimen/avatar"
+            tools:text="N" />
+
+        <LinearLayout
+            android:layout_weight="1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"></LinearLayout>
+
+        <TextView
+            android:id="@+id/dday1"
+            style="@style/Pill.DDay"
+            android:layout_width="wrap_content"
+            tools:text="D-4" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/top_layout"
+        android:layout_marginTop="8dp"
         android:orientation="vertical">
 
         <TextView
             android:id="@+id/name1"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textAppearance="@style/TextAppearance.Subly.Title"
+            android:textAppearance="@style/Text.Title"
             tools:text="Netflix" />
 
         <TextView
@@ -32,29 +54,17 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:textAppearance="@style/TextAppearance.Subly.Caption"
+            android:textAppearance="@style/Text.Small"
             tools:text="11월 16일 (월)" />
-    </LinearLayout>
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:gravity="end"
-        android:orientation="vertical">
 
         <TextView
             android:id="@+id/amount1"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textAppearance="@style/TextAppearance.Subly.Amount"
+            android:layout_marginTop="2dp"
+            android:textAppearance="@style/Text.Price"
             tools:text="17,000원" />
 
-        <TextView
-            android:id="@+id/dday1"
-            style="@style/Widget.Subly.Pill.DDay"
-            android:layout_width="wrap_content"
-            android:layout_marginTop="4dp"
-            tools:text="D-4" />
     </LinearLayout>
 
     <ImageView
@@ -64,4 +74,4 @@
         android:importantForAccessibility="no"
         android:visibility="gone" />
 
-</LinearLayout>
+</RelativeLayout>

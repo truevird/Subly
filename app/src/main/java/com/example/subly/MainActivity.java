@@ -11,6 +11,9 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
+import java.text.NumberFormat;
+import java.util.Locale;
+
 public class MainActivity extends AppCompatActivity {
 
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,5 +42,23 @@ public class MainActivity extends AppCompatActivity {
         FragmentTransaction ft = manager.beginTransaction();
         ft.replace(R.id.frame_container,fragment,tag);
         ft.commitAllowingStateLoss();
+    }
+
+    static public long getYearlyAmount(Subscription item) {
+
+        long amount = item.getAmount();
+        String cycle = item.getPaymentCycle();
+
+        if ("매월".equals(cycle)) {
+            return amount * 12;
+        }
+        else if ("매년".equals(cycle)) {
+            return amount;
+        }
+
+        return 0;
+    }
+    static public String formatAmount(long amount) {
+        return NumberFormat.getNumberInstance(Locale.KOREA).format(amount);
     }
 }
