@@ -202,7 +202,6 @@ public class HomeFragment extends Fragment {
 
         for (PaymentHistory history : histories) {
             paidAmount += history.getPaidAmount();
-            yearTotal +=history.getPaidAmount();
         }
 
         long remainingAmount = 0;
