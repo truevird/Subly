@@ -27,7 +27,7 @@ public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapt
     NumberFormat nf = NumberFormat.getNumberInstance(Locale.KOREA);
     public RecyclerviewAdapter1(Context context, List<Subscription> data){
         this.context = context;
-        this.mData.addAll(data);
+        updateData(data);
         sortByDday();
     }
 

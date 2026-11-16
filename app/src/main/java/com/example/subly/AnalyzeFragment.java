@@ -225,7 +225,15 @@ public class AnalyzeFragment extends Fragment {
 
         // 연간 예상 구독료는 선택 월과 관계없이 현재 활성 구독 기준으로 계산
         List<Subscription> allSubscriptions = dbHelper.getAllSubscriptions();
+        LocalDate monthStart = LocalDate.now().withDayOfMonth(1);
+        LocalDate nextMonthStart = monthStart.plusMonths(1);
+        List<PaymentHistory> histories = dbHelper.getPaymentHistories(monthStart.toString(), nextMonthStart.toString());
         long totalYearAmount = 0;
+
+        for (PaymentHistory history : histories) {
+            totalYearAmount +=history.getPaidAmount();
+        }
+
 
         for (Subscription item : allSubscriptions) {
             if (item == null || !Integer.valueOf(1).equals(item.getSubscribeActive())) {
@@ -240,7 +248,7 @@ public class AnalyzeFragment extends Fragment {
         long monthTotal = 0;
 
         if (isCurrentMonth) {
-            // 이번 달: 실제 결제 이력이 아니라 이번 달 결제 예정일이 있는 활성 구독을 사용한다.
+            // 이번 달 실제 결제 이력 + 이번 달 결제 예정일이 있는 활성 구독을 사용
             List<Subscription> dueSubscriptions = new ArrayList<>();
 
             for (Subscription item : allSubscriptions) {
@@ -256,13 +264,21 @@ public class AnalyzeFragment extends Fragment {
                 monthTotal += amount;
                 addAmount(categoryMap, item.getCategory(), amount);
             }
+            List<PaymentHistory> historyList = dbHelper.getPaymentHistories(startDate, endDate);
 
-            paymentAdapter.setSubscriptions(dueSubscriptions);
-            rankAdapter.setSubscriptions(dueSubscriptions);
+            for (PaymentHistory item : historyList) {
+                long amount = item.getPaidAmount();
+                monthTotal += amount;
+                addAmount(categoryMap, item.getCategory(), amount);
+
+            }
+
+            paymentAdapter.setSubscriptions(dueSubscriptions,historyList);
+            rankAdapter.setSubscriptions(dueSubscriptions,historyList);
             monthLabel.setText("이번 달 결제 예정 금액");
 
         } else {
-            // 과거 달: 실제 결제 내역으로 월 합계와 분류별 지출을 계산한다.
+            // 과거 달: 실제 결제 내역으로 월 합계와 분류별 지출을 계산
             //해당 범위의 날짜들의 결제 내역 불러옴
             List<PaymentHistory> historyList = dbHelper.getPaymentHistories(startDate, endDate);
 
@@ -270,6 +286,7 @@ public class AnalyzeFragment extends Fragment {
                 long amount = item.getPaidAmount();
                 monthTotal += amount;
                 addAmount(categoryMap, item.getCategory(), amount);
+
             }
 
             paymentAdapter.setPaymentHistories(historyList);

@@ -59,12 +59,26 @@ public class SubscriptionRankAdapter
     }
 
     // 이번 달: 결제 예정 구독으로 집계
-    public void setSubscriptions(List<Subscription> data) {
+    public void setSubscriptions(List<Subscription> data, List<PaymentHistory> pdata) {
 
         Map<Integer, Long> amountMap = new LinkedHashMap<>();
         Map<Integer, String> nameMap = new LinkedHashMap<>();
 
         totalAmount = 0;
+
+        for (PaymentHistory item : pdata) {
+
+            if (item == null) continue;
+
+            int id = item.getSubscriptionId();
+            long amount = item.getPaidAmount();
+
+            amountMap.put(id, amountMap.getOrDefault(id, 0L) + amount);
+
+            nameMap.put(id, item.getSubscriptionName());
+
+            totalAmount += amount;
+        }
 
         for (Subscription item : data) {
 

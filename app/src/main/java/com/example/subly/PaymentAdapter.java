@@ -53,9 +53,25 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
     }
 
     //이번 달 결제 예정 구독을 결제 수단별로 합산
-    public void setSubscriptions(List<Subscription> subscriptions) {
+    public void setSubscriptions(List<Subscription> subscriptions, List<PaymentHistory> histories) {
         paymentList.clear();
         Map<String, PaymentRow> paymentMap = new LinkedHashMap<>();
+
+        if (histories != null) {
+            for (PaymentHistory history : histories) {
+                if (history == null) continue;
+
+                String method = normalize(history.getPaymentMethod());
+                PaymentRow row = paymentMap.get(method);
+                if (row == null) {
+                    row = new PaymentRow(method);
+                    paymentMap.put(method, row);
+                }
+
+                row.totalAmount += history.getPaidAmount();
+                row.addSubscriptionName(history.getSubscriptionName());
+            }
+        }
 
         if (subscriptions != null) {
             for (Subscription subscription : subscriptions) {
@@ -97,8 +113,7 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
     @NonNull
     @Override
     public PaymentViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item3, parent, false);
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item3, parent, false);
         return new PaymentViewHolder(view);
     }
 
