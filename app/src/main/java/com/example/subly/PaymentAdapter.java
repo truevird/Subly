@@ -18,11 +18,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/** 선택한 월의 결제 수단별 지출을 표시하는 어댑터 */
 public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentViewHolder> {
 
     private final List<PaymentRow> paymentList = new ArrayList<>();
-
     public PaymentAdapter() {
     }
 
@@ -67,7 +65,6 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
                     row = new PaymentRow(method);
                     paymentMap.put(method, row);
                 }
-
                 row.totalAmount += history.getPaidAmount();
                 row.addSubscriptionName(history.getSubscriptionName());
             }
@@ -78,7 +75,6 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
                 if (subscription == null || !Integer.valueOf(1).equals(subscription.getSubscribeActive())) {
                     continue;
                 }
-
                 String method = normalize(subscription.getPaymentMethod());
                 PaymentRow row = paymentMap.get(method);
                 if (row == null) {
@@ -91,7 +87,6 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
                 row.addSubscriptionName(subscription.getName());
             }
         }
-
         paymentList.addAll(paymentMap.values());
         sortRows();
         notifyDataSetChanged();
