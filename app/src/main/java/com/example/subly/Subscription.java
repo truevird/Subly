@@ -59,11 +59,14 @@ public class Subscription {
 
                 LocalDate date = LocalDate.parse(startPayment_day);
 
-                if(payment_cycle.equals("매월")){
-                        date = date.plusMonths(1);
-                }else if (payment_cycle.equals("매년")){
-                        date = date.plusYears(1);
+                if(date.isBefore(LocalDate.now())){
+                        if(payment_cycle.equals("매월")){
+                                date = date.plusMonths(1);
+                        }else if (payment_cycle.equals("매년")){
+                                date = date.plusYears(1);
+                        }
                 }
+
 
                 this.billing_day = date.toString();
         }
