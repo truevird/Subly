@@ -1,8 +1,12 @@
 
 package com.example.subly;
 
+import static com.example.subly.MainActivity.getDday;
+import static com.example.subly.MainActivity.isActiveSubscription;
+import static com.example.subly.MainActivity.isBillingInMonth;
+import static com.example.subly.MainActivity.setMonthNextButtonEnabled;
+
 import android.Manifest;
-import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.ContentResolver;
 import android.content.ContentUris;
@@ -10,11 +14,11 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.content.res.ColorStateList;
 import android.database.Cursor;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.CalendarContract;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -37,7 +41,6 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -82,21 +85,16 @@ public class CalendarFragment extends Fragment {
 
     // Subly가 등록한 일정 구분용 문자열
     private static final String EVENT_MARKER = "SUBLY-SYNC-SUBSCRIPTION-ID:";
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("M월 d일 (E)", Locale.KOREAN);
 
     // 캘린더 작업을 백그라운드에서 실행
     private final ExecutorService calendarExecutor = Executors.newSingleThreadExecutor();
-    private final ActivityResultLauncher<String[]> calendarPermissionLauncher =
-            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
-                        boolean readGranted = Boolean.TRUE.equals(result.get(Manifest.permission.READ_CALENDAR));
-                        boolean writeGranted = Boolean.TRUE.equals(result.get(Manifest.permission.WRITE_CALENDAR));
-                        if (readGranted && writeGranted) {
-                            loadCalendarsAndSync();
-                        }
-                        else {
-                            Toast.makeText(requireContext(), "캘린더 권한이 필요합니다.", Toast.LENGTH_SHORT).show();
-                        }
-                    }
-            );
+    private final ActivityResultLauncher<String[]> calendarPermissionLauncher = registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
+        boolean readGranted = Boolean.TRUE.equals(result.get(Manifest.permission.READ_CALENDAR));
+        boolean writeGranted = Boolean.TRUE.equals(result.get(Manifest.permission.WRITE_CALENDAR));
+        if (readGranted && writeGranted) loadCalendarsAndSync();
+        else Toast.makeText(requireContext(), "캘린더 권한이 필요합니다.", Toast.LENGTH_SHORT).show();
+    });
 
 
     @Nullable
@@ -136,10 +134,12 @@ public class CalendarFragment extends Fragment {
 
         // 결제 내역 어댑터
         scheduleAdapter = new CalendarScheduleAdapter();
-        scheduleAdapter.setmClickListener(item ->Toast.makeText(requireContext(), item.name + " - " + item.type, Toast.LENGTH_SHORT).show());
+        scheduleAdapter.setClickListener(item -> Toast.makeText(requireContext(), item.name + " - " + item.type, Toast.LENGTH_SHORT).show());
 
         scheduleRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         scheduleRecyclerView.setAdapter(scheduleAdapter);
+
+        setMonthNextButtonEnabled(nextButton, currentMonth.isBefore(YearMonth.now()));
 
         // 이전 달
         prevButton.setOnClickListener(v -> moveMonth(-1));
@@ -148,20 +148,14 @@ public class CalendarFragment extends Fragment {
         syncCalendarButton = view.findViewById(R.id.syncCalendar);
 
         syncCalendarButton.setOnClickListener(v -> {
-
             boolean readGranted = ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED;
-
             boolean writeGranted = ContextCompat.checkSelfPermission(requireContext(),Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED;
 
             if (readGranted && writeGranted) {
                 loadCalendarsAndSync();
 
             } else {
-                calendarPermissionLauncher.launch(new String[]{
-                        Manifest.permission.READ_CALENDAR,
-                        Manifest.permission.WRITE_CALENDAR
-                }
-                );
+                calendarPermissionLauncher.launch(new String[]{Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR});
             }
         });
         return view;
@@ -177,22 +171,19 @@ public class CalendarFragment extends Fragment {
     }
 
     // 월 변경
-    @SuppressLint("ResourceAsColor")
-    private void moveMonth(long amount) {
-
+    private void moveMonth(int amount) {
         YearMonth nextMonth = currentMonth.plusMonths(amount);
 
         if (nextMonth.isAfter(YearMonth.now())) {
-            nextButton.setImageTintList(ColorStateList.valueOf(Color.GRAY));
+            setMonthNextButtonEnabled(nextButton, false);
             return;
         }
-        else nextButton.setImageTintList(ColorStateList.valueOf(Color.BLACK));
-
         // 기존 선택 날짜 유지
         int day = Math.min(selectedDate.getDayOfMonth(), nextMonth.lengthOfMonth());
 
         currentMonth = nextMonth;
         selectedDate = currentMonth.atDay(day);
+        setMonthNextButtonEnabled(nextButton, currentMonth.isBefore(YearMonth.now()));
 
         loadCalendarData();
     }
@@ -212,14 +203,9 @@ public class CalendarFragment extends Fragment {
 
         for (int i = 0; i < 42; i++) {
             int day = i - offset + 1;
-            if (day < 1 || day > currentMonth.lengthOfMonth()) {
-                dates.add(null);
-            }
-            else {
-                dates.add(currentMonth.atDay(day));
-            }
+            if (day < 1 || day > currentMonth.lengthOfMonth()) dates.add(null);
+            else dates.add(currentMonth.atDay(day));
         }
-
         return dates;
     }
 
@@ -245,7 +231,6 @@ public class CalendarFragment extends Fragment {
         String startDate = currentMonth.atDay(1).toString();
         String endDate = currentMonth.plusMonths(1).atDay(1).toString();
 
-
         // 해당 월의 결제 기록
         List<PaymentHistory> histories = dbHelper.getPaymentHistories(startDate, endDate);
 
@@ -253,17 +238,15 @@ public class CalendarFragment extends Fragment {
             historyList.addAll(histories);
         }
 
-
         // 결제 예정 날짜 수집
         for (Subscription item : subscriptionList) {
 
-            if (item == null || !Integer.valueOf(1).equals(item.getSubscribeActive())) {
+            if (!isActiveSubscription(item)) {
                 continue;
             }
-
             LocalDate billingDate = LocalDate.parse(item.getBillingDay());
 
-            if (YearMonth.from(billingDate).equals(currentMonth)) {
+            if (isBillingInMonth(item, currentMonth)) {
                 plannedDates.add(billingDate);
             }
         }
@@ -273,7 +256,6 @@ public class CalendarFragment extends Fragment {
         for (PaymentHistory item : historyList) {
             LocalDate paidDate = LocalDate.parse(item.getPaidDate());
             historyDates.add(paidDate);
-
         }
 
 
@@ -290,18 +272,8 @@ public class CalendarFragment extends Fragment {
 
     // 선택 날짜 정보 표시
     private void updateSelectedDate() {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("M월 d일 (E)", Locale.KOREAN);
-        selectedDateText.setText(selectedDate.format(formatter));
-
-        // D-DAY 계산
-        long days = ChronoUnit.DAYS.between(LocalDate.now(), selectedDate);
-        if (days == 0) {
-            ddayText.setText("D-DAY");
-        } else if (days > 0) {
-            ddayText.setText("D-" + days);
-        } else {
-            ddayText.setText("D+" + Math.abs(days));
-        }
+        selectedDateText.setText(selectedDate.format(DATE_FORMATTER));
+        ddayText.setText(getDday(selectedDate));
     }
 
 
@@ -310,7 +282,7 @@ public class CalendarFragment extends Fragment {
         List<CalendarScheduleAdapter.CalendarSchedule> scheduleList = new ArrayList<>();
         // 1. 결제 예정 구독
         for (Subscription item : subscriptionList) {
-            if (item == null || ! (item.getSubscribeActive()==1)) {
+            if (!isActiveSubscription(item)) {
                 continue;
             }
             LocalDate billingDate = LocalDate.parse(item.getBillingDay());
@@ -339,11 +311,10 @@ public class CalendarFragment extends Fragment {
         int totalCount = 0;
 
         String[] projection = {
-                CalendarContract.Calendars._ID,
-                CalendarContract.Calendars.CALENDAR_DISPLAY_NAME,
-                CalendarContract.Calendars.ACCOUNT_NAME,
-                CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL,
-                CalendarContract.Calendars.VISIBLE
+            CalendarContract.Calendars._ID,
+            CalendarContract.Calendars.CALENDAR_DISPLAY_NAME,
+            CalendarContract.Calendars.ACCOUNT_NAME,
+            CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL
         };
 
         try (Cursor cursor = resolver.query(CalendarContract.Calendars.CONTENT_URI, projection,null,null,CalendarContract.Calendars.CALENDAR_DISPLAY_NAME + " ASC")) {
@@ -384,10 +355,8 @@ public class CalendarFragment extends Fragment {
         // 이전에 선택했던 캘린더 확인
         SharedPreferences pref = requireContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         long savedCalendarId = pref.getLong(PREF_CALENDAR_ID, -1);
-        int savedPosition = calendarIds.indexOf(savedCalendarId);
-
         // 기존 선택 캘린더가 있으면 바로 동기화
-        if (savedPosition != -1) {
+        if (calendarIds.contains(savedCalendarId)) {
             syncToCalendar(savedCalendarId);
             return;
         }
@@ -395,10 +364,10 @@ public class CalendarFragment extends Fragment {
         // 캘린더 선택
         String[] names =  calendarNames.toArray(new String[0]);
         new AlertDialog.Builder(requireContext()).setTitle("동기화할 캘린더 선택").setItems(names, (dialog, which) -> {
-                    long selectedCalendarId = calendarIds.get(which);
-                    pref.edit().putLong(PREF_CALENDAR_ID, selectedCalendarId).apply();
-                    syncToCalendar(selectedCalendarId);
-                }).setNegativeButton("취소", null).show();
+            long selectedCalendarId = calendarIds.get(which);
+            pref.edit().putLong(PREF_CALENDAR_ID, selectedCalendarId).apply();
+            syncToCalendar(selectedCalendarId);
+        }).setNegativeButton("취소", null).show();
     }
     private void syncToCalendar(long calendarId) {
         // 현재 DB의 구독 목록 다시 가져오기
@@ -413,40 +382,27 @@ public class CalendarFragment extends Fragment {
         // 실제 캘린더 작업
         calendarExecutor.execute(() -> {
             try {
-                int[] result = syncCalendarEvents(
-                        context,
-                        calendarId,
-                        syncList
-                );
-                String message =
-                        "동기화 완료\n" +
-                                "추가: " + result[0] + "개\n" +
-                                "수정: " + result[1] + "개\n" +
-                                "삭제: " + result[2] + "개";
-
+                int[] result = syncCalendarEvents(context, calendarId, syncList);
+                String message = "동기화 완료\n" + "추가: " + result[0] + "개\n" + "수정: " + result[1] + "개\n" + "삭제: " + result[2] + "개";
                 if (result[3] > 0) {
                     message += "\n실패: " + result[3] + "개";
                 }
-
                 String finalMessage = message;
-                requireActivity().runOnUiThread(() -> {
-
-                    if (!isAdded()) return;
-
-                    Toast.makeText(requireContext(), finalMessage, Toast.LENGTH_LONG).show();
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    Context uiContext = getContext();
+                    if (uiContext == null) return;
+                    Toast.makeText(uiContext, finalMessage, Toast.LENGTH_LONG).show();
                 });
 
             } catch (Exception e) {
 
                 e.printStackTrace();
 
-                if (isAdded()) {
-
-                    requireActivity().runOnUiThread(() -> {
-                        if (!isAdded()) return;
-                        Toast.makeText(requireContext(), "캘린더 동기화에 실패했습니다.", Toast.LENGTH_SHORT).show();
-                    });
-                }
+                new Handler(Looper.getMainLooper()).post(() -> {
+                    Context uiContext = getContext();
+                    if (uiContext == null) return;
+                    Toast.makeText(uiContext, "캘린더 동기화에 실패했습니다.", Toast.LENGTH_SHORT).show();
+                });
             }
         });
     }
@@ -469,16 +425,10 @@ public class CalendarFragment extends Fragment {
 
 
         // 1. 기존에 등록한 Subly 일정 조회
-        String[] projection = {
-                CalendarContract.Events._ID,
-                CalendarContract.Events.DESCRIPTION
-        };
+        String[] projection = {CalendarContract.Events._ID, CalendarContract.Events.DESCRIPTION};
 
         String selection = CalendarContract.Events.CALENDAR_ID + "=? AND " + CalendarContract.Events.DESCRIPTION + " LIKE ?";
-        String[] selectionArgs = {
-                String.valueOf(calendarId),
-                EVENT_MARKER + "%"
-        };
+        String[] selectionArgs = { String.valueOf(calendarId), EVENT_MARKER + "%"};
 
 
         try (Cursor cursor = resolver.query(CalendarContract.Events.CONTENT_URI, projection, selection, selectionArgs, null)) {
@@ -491,7 +441,6 @@ public class CalendarFragment extends Fragment {
                         continue;
                     }
                     String subscriptionId = description.substring(EVENT_MARKER.length());
-
                     // 같은 구독의 일정이 중복되어 있으면 나중에 삭제
                     if (eventMap.containsKey(subscriptionId)) {
                         duplicateEvents.add(eventId);
@@ -506,7 +455,6 @@ public class CalendarFragment extends Fragment {
 
         // 2. 중복 일정 삭제
         for (Long eventId : duplicateEvents) {
-
             Uri uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, eventId);
             int rows = resolver.delete(uri, null, null);
             if (rows > 0) {
@@ -517,7 +465,7 @@ public class CalendarFragment extends Fragment {
 
         // 3. 현재 활성 구독 정보로 일정 등록 및 수정
         for (Subscription item : subscriptions) {
-            if (item == null || !Integer.valueOf(1).equals(item.getSubscribeActive())) {
+            if (!isActiveSubscription(item)) {
                 continue;
             }
 
@@ -591,14 +539,14 @@ public class CalendarFragment extends Fragment {
             }
         }
 
-        return new int[]{
-                added,
-                updated,
-                deleted,
-                failed
-        };
+        return new int[]{added, updated, deleted, failed};
     }
 
+    @Override
+    public void onDestroy() {
+        calendarExecutor.shutdown();
+        super.onDestroy();
+    }
 
 }
 
