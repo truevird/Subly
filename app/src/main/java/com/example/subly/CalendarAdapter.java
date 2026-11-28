@@ -1,4 +1,3 @@
-
 package com.example.subly;
 
 import android.graphics.Color;
@@ -23,26 +22,21 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.ViewHo
     private final Set<LocalDate> plannedDates = new HashSet<>();
     private final Set<LocalDate> historyDates = new HashSet<>();
     private LocalDate selectedDate;
-    private setmClickListener mClickListener;
+    private final OnDateClickListener clickListener;
 
-    // 날짜 클릭 인터페이스
-    public interface setmClickListener {
+    public interface OnDateClickListener {
         void onDateClick(LocalDate date);
     }
 
-    public CalendarAdapter(setmClickListener listener) {
-        mClickListener = listener;
+    public CalendarAdapter(OnDateClickListener listener) {
+        clickListener = listener;
     }
 
-    // 달력 데이터 갱신
-    public void setCalendarData(
-            List<LocalDate> dates,
-            Set<LocalDate> planned,
-            Set<LocalDate> history,
-            LocalDate selected) {
-
+    // 달력 날짜와 결제 표시 데이터를 한 번에 갱신
+    public void setCalendarData(List<LocalDate> newDates, Set<LocalDate> planned, Set<LocalDate> history, LocalDate selected) {
         mData.clear();
-        mData.addAll(dates);
+        mData.addAll(newDates);
+
         plannedDates.clear();
         plannedDates.addAll(planned);
         historyDates.clear();
@@ -51,12 +45,11 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.ViewHo
         notifyDataSetChanged();
     }
 
-    // 선택 날짜 변경
+    // 선택된 날짜 표시만 변경
     public void setSelectedDate(LocalDate date) {
         selectedDate = date;
         notifyDataSetChanged();
     }
-
 
     @NonNull
     @Override
@@ -65,11 +58,11 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.ViewHo
         return new ViewHolder(view);
     }
 
-
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         LocalDate date = mData.get(position);
-        // 빈 날짜
+
+        // 달력의 앞뒤 빈 칸은 날짜와 클릭 기능을 표시하지 않음.
         if (date == null) {
             holder.dayNumber.setText("");
             holder.plannedDot.setVisibility(View.GONE);
@@ -82,31 +75,35 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.ViewHo
         // 날짜 표시
         holder.dayNumber.setText(String.valueOf(date.getDayOfMonth()));
         // 결제 예정 표시
-        holder.plannedDot.setVisibility(plannedDates.contains(date) ? View.VISIBLE : View.GONE);
+        if (plannedDates.contains(date)) {
+            holder.plannedDot.setVisibility(View.VISIBLE);
+        } else {
+            holder.plannedDot.setVisibility(View.GONE);
+        }
         // 결제 기록 표시
-        holder.historyDot.setVisibility(historyDates.contains(date) ? View.VISIBLE : View.GONE);
+        if (historyDates.contains(date)) {
+            holder.historyDot.setVisibility(View.VISIBLE);
+        } else {
+            holder.historyDot.setVisibility(View.GONE);
+        }
         // 선택 날짜 배경
         holder.calendarDayItem.setBackground(makeBackground(date.equals(selectedDate)));
         // 날짜 클릭
         holder.calendarDayItem.setOnClickListener(v -> {
-            if (mClickListener != null) {
-                mClickListener.onDateClick(date);
-            }
+            if (clickListener != null) clickListener.onDateClick(date);
         });
         holder.plannedDot.setBackground(makeDot(Color.parseColor("#2F80ED")));
         holder.historyDot.setBackground(makeDot(Color.parseColor("#20A56B")));
-
     }
+    // 원형 점의 배경을 만듦.
     private GradientDrawable makeDot(int color) {
-
         GradientDrawable drawable = new GradientDrawable();
         drawable.setShape(GradientDrawable.OVAL);
         drawable.setColor(color);
         return drawable;
     }
 
-
-    // 선택 날짜 배경 생성
+    // 선택된 날짜에 사용할 배경을 만듦.
     private GradientDrawable makeBackground(boolean selected) {
         GradientDrawable background = new GradientDrawable();
         background.setShape(GradientDrawable.RECTANGLE);
@@ -118,7 +115,6 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.ViewHo
         }
         return background;
     }
-
 
     @Override
     public int getItemCount() {
