@@ -50,8 +50,6 @@ public class DBHelper extends SQLiteOpenHelper {
 
         sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
                 "VALUES ('ChatGPT Plus', 'AI', 5800, '매월', '2026-11-10', '2026-02-10', '카카오페이', '업무용', 1, 1);");
-
-
         // 구독 결제 더미 데이터 추가
 
         sqLiteDatabase.execSQL(

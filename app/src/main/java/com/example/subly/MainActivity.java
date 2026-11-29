@@ -1,5 +1,8 @@
 package com.example.subly;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
@@ -34,7 +37,16 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.addSubBtn).setOnClickListener(v -> replaceFragment(new AddSubFragment(),"addsub"));
         findViewById(R.id.settingBtn).setOnClickListener(v -> replaceFragment(new SettingFragment(),"setting"));
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
 
+            requestPermissions(
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    1002
+            );
+        }
+        AlarmScheduler.addSchedule(this);
     }
 
     private void replaceFragment(Fragment fragment, String tag) {
