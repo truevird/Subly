@@ -260,6 +260,7 @@
 
                     <ImageView
                         style="@style/Badge.Arrow"
+                        android:id="@+id/arrow3"
                         android:layout_width="40dp"
                         android:layout_height="40dp" />
                 </LinearLayout>

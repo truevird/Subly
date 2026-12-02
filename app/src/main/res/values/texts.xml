@@ -37,4 +37,14 @@
     <string name="cd_alarm">결제일 알림</string>
     <string name="cd_prev">지난달 보기</string>
     <string name="cd_next">다음 달 보기</string>
+    <string name="cd_close">닫기</string>
+
+    <string name="fee">구독 요금</string>
+    <string name="pay_day">결제일</string>
+    <string name="next_pay">다음 결제</string>
+    <string name="pay_method">결제 수단</string>
+    <string name="memo">메모</string>
+    <string name="no_memo">메모 없음</string>
+    <string name="del">삭제</string>
+    <string name="edit">수정</string>
 </resources>
