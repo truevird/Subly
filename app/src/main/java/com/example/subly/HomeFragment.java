@@ -1,39 +1,29 @@
 package com.example.subly;
 
 import static com.example.subly.MainActivity.getYearlyAmount;
-import static com.example.subly.MainActivity.formatAmount;
+import static com.example.subly.MainActivity.getDday;
+import static com.example.subly.MainActivity.isActiveSubscription;
 import android.app.Dialog;
-import android.content.Context;
-import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
-import android.icu.util.LocaleData;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RadioGroup;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentTransaction;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.text.NumberFormat;
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
@@ -67,9 +57,6 @@ public class HomeFragment extends Fragment {
     Dialog detailDialog;
 
     Subscription nearestSubscription;
-
-
-
     NumberFormat nf = NumberFormat.getNumberInstance(Locale.KOREA);
 
     public HomeFragment(){
@@ -107,12 +94,12 @@ public class HomeFragment extends Fragment {
 
         List<Subscription> data = dbHelper.getAllSubscriptions();
 
-        adapter1 = new RecyclerviewAdapter1(requireContext(),data);
+        adapter1 = new RecyclerviewAdapter1(data);
         RecyclerView recyclerView1 = view.findViewById(R.id.recyclerview1);
         recyclerView1.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
         recyclerView1.setAdapter(adapter1);
         adapter1.setmClickListener((view1, item) -> showDetailDialog(item));
-        adapter2 = new RecyclerviewAdapter2(requireContext(),data);
+        adapter2 = new RecyclerviewAdapter2(data);
         RecyclerView recyclerView2 = view.findViewById(R.id.recyclerview2);
         recyclerView2.setLayoutManager(new GridLayoutManager(requireContext(),1));
         recyclerView2.setAdapter(adapter2);
@@ -134,27 +121,25 @@ public class HomeFragment extends Fragment {
         progress = view.findViewById(R.id.progress);
         addSub = view.findViewById(R.id.add);
         addSub.setOnClickListener(v -> {
-            replaceFragment(new AddSubFragment(), "addsub");
-            RadioGroup nav = requireActivity().findViewById(R.id.nav);
-            nav.check(R.id.addSubBtn);
-        }
+                    ((MainActivity) requireActivity()).replaceFragment(new AddSubFragment(), "addsub");
+                    RadioGroup nav = requireActivity().findViewById(R.id.nav);
+                    nav.check(R.id.addSubBtn);
+                }
 
         );
         arrow1.setOnClickListener(v -> {
-            replaceFragment(new AnalyzeFragment(),"analyze");
+            ((MainActivity) requireActivity()).replaceFragment(new AnalyzeFragment(),"analyze");
             RadioGroup nav = requireActivity().findViewById(R.id.nav);
             nav.check(R.id.analyzeBtn);
         });
         arrow2.setOnClickListener(v -> {
-            replaceFragment(new AnalyzeFragment(),"analyze");
+            ((MainActivity) requireActivity()).replaceFragment(new AnalyzeFragment(),"analyze");
             RadioGroup nav = requireActivity().findViewById(R.id.nav);
             nav.check(R.id.analyzeBtn);
         });
         nearestSubscription = adapter1.getFirstItem();
         arrow3.setOnClickListener(v -> {
-            if (nearestSubscription != null) {
-                showDetailDialog(nearestSubscription);
-            }
+            if (nearestSubscription != null) showDetailDialog(nearestSubscription);
         });
 
         return view;
@@ -178,7 +163,7 @@ public class HomeFragment extends Fragment {
         } else {
             next.setVisibility(View.VISIBLE);
             nextEmpty.setVisibility(View.GONE);
-            nextDday.setText(adapter1.calculateDday(nearestSubscription));
+            nextDday.setText(getDday(LocalDate.parse(nearestSubscription.getBillingDay())));
             nextTitle.setText(nearestSubscription.getName() + " 결제 예정");
             LocalDate date = LocalDate.parse(nearestSubscription.getBillingDay());
             nextInfo.setText(date.getMonthValue() + "월 " + date.getDayOfMonth() + "일 · " + nf.format(nearestSubscription.getAmount()) + "원");
@@ -208,7 +193,7 @@ public class HomeFragment extends Fragment {
 
         // 해당 달에 결제 되지 않은 금액 합산
         for (Subscription item : data) {
-            if (item.getSubscribeActive() != 1) continue;
+            if (!isActiveSubscription(item)) continue;
 
             LocalDate nextDate = LocalDate.parse(item.getBillingDay());
             yearTotal += getYearlyAmount(item);
@@ -221,12 +206,9 @@ public class HomeFragment extends Fragment {
 
 
         totalAmount = paidAmount + remainingAmount;
-
         int percent;
-        if(totalAmount == 0)
-            percent = 0;
-        else
-            percent = (int) (paidAmount * 100 / totalAmount) ;
+        if(totalAmount == 0)percent = 0;
+        else percent = (int) (paidAmount * 100 / totalAmount) ;
 
         paid.setText(nf.format(paidAmount));
         total_price.setText(nf.format(totalAmount));
@@ -234,34 +216,23 @@ public class HomeFragment extends Fragment {
         progress.setProgress(percent);
 
     }
-    public String calculateNextBillingDate(Subscription item) {
-
-        LocalDate date = LocalDate.parse(item.getBillingDay());
-
-        return date.getYear() + "년 "  + date.getMonthValue() + "월 " + date.getDayOfMonth() + "일";
-    }
-    private void replaceFragment(Fragment fragment, String tag) {
-        FragmentManager manager = requireActivity().getSupportFragmentManager();
-        FragmentTransaction ft = manager.beginTransaction();
-        ft.replace(R.id.frame_container,fragment,tag);
-        ft.commitAllowingStateLoss();
-    }
     private void showDetailDialog(Subscription item) {
         cd_text.setText(item.getName());
         cd_type.setText(item.getCategory());
         cd_price.setText(nf.format(item.getAmount()) + "원");
         cd_cycle.setText(item.getPaymentCycle() + " ");
         cd_day.setText(LocalDate.parse(item.getStartPaymentDay()).getDayOfMonth() + "일");
-        cd_nextpay.setText(calculateNextBillingDate(item));
+        LocalDate billingday = LocalDate.parse(item.getBillingDay());
+        cd_nextpay.setText(billingday.getYear() + "년 " + billingday.getMonthValue() + "월 " + billingday.getDayOfMonth() + "일");
+
+
         cd_pay_method.setText(item.getPaymentMethod());
         cd_memo.setText(item.getMemo());
 
         detailDialog.findViewById(R.id.cd_delete).setOnClickListener(v1 -> {
             dbHelper.deletePaymentHistoryById(item.getId());
             dbHelper.deleteSubscriptionById(item.getId());
-
             onResume();
-
             detailDialog.dismiss();
         });
 
