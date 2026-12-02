@@ -23,6 +23,7 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
     private final List<String> paymentMethods = new ArrayList<>();
     private final List<Long> paymentAmounts = new ArrayList<>();
     private final List<String> subscriptionNames = new ArrayList<>();
+    private static final int MAX_ITEMS = 4;
     NumberFormat nf = NumberFormat.getNumberInstance(Locale.KOREA);
 
     // 과거 달의 실제 결제 이력을 결제 수단별로 집계
@@ -40,7 +41,7 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
         Map<String, Long> amountMap = new LinkedHashMap<>();
         Map<String, Set<String>> nameMap = new LinkedHashMap<>();
 
-        if (histories != null) {
+        if (histories != null) {//기록 합산
             for (PaymentHistory history : histories) {
                 if (history == null) continue;
 
@@ -51,7 +52,7 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
             }
         }
 
-        if (subscriptions != null) {
+        if (subscriptions != null) {//결제 예정 합산
             for (Subscription item : subscriptions) {
                 if (!MainActivity.isActiveSubscription(item)) continue;
 
@@ -69,12 +70,15 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
         List<String> sortedMethods = new ArrayList<>(amountMap.keySet());
         sortedMethods.sort((first, second) -> Long.compare(amountMap.get(second), amountMap.get(first)));
 
-        for (String method : sortedMethods) {
+        int count = Math.min(MAX_ITEMS, sortedMethods.size());
+        for (int i = 0; i < count; i++) {
+            String method = sortedMethods.get(i);
             paymentMethods.add(method);
             paymentAmounts.add(amountMap.get(method));
             Set<String> names = nameMap.get(method);
             subscriptionNames.add(names == null ? "" : TextUtils.join(", ", names));
         }
+
 
         notifyDataSetChanged();
     }

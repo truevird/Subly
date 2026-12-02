@@ -34,6 +34,7 @@ public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapt
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Subscription item = mdata.get(position);
+        holder.avatar.setText(item.getName().substring(0, 1).toUpperCase(Locale.KOREA));
         holder.name.setText(item.getName());
         LocalDate billingday = LocalDate.parse(item.getBillingDay());
         holder.upcoming.setText(billingday.getYear() + "년 " + billingday.getMonthValue() + "월 " + billingday.getDayOfMonth() + "일");
@@ -49,7 +50,7 @@ public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapt
     public void setmClickListener(ItemClickListener listener) {
         clickListener = listener;
     }
-    public interface ItemClickListener {
+    public interface ItemClickListener {//인터페이스로 자체 클릭리스너 구현하여 객체전달
         void onItemClick(View view, Subscription item);
     }
 
@@ -58,7 +59,7 @@ public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapt
         mdata.clear();
         if (subscriptions != null) mdata.addAll(subscriptions);
 
-       mdata.sort((item1, item2) -> LocalDate.parse(item1.getBillingDay()).compareTo(LocalDate.parse(item2.getBillingDay())));
+        mdata.sort((item1, item2) -> LocalDate.parse(item1.getBillingDay()).compareTo(LocalDate.parse(item2.getBillingDay())));
         notifyDataSetChanged();
     }
 
@@ -70,15 +71,17 @@ public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapt
 
 
     class ViewHolder extends RecyclerView.ViewHolder {
-        final TextView name;
-        final TextView upcoming;
-        final TextView amount;
-        final TextView dday;
-        final ImageView alarm;
+        TextView name;
+        TextView upcoming;
+        TextView amount;
+        TextView dday;
+        ImageView alarm;
+        TextView avatar;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             name = itemView.findViewById(R.id.name1);
+            avatar = itemView.findViewById(R.id.avatar1);
             upcoming = itemView.findViewById(R.id.upcoming_pay);
             amount = itemView.findViewById(R.id.amount1);
             dday = itemView.findViewById(R.id.dday1);
@@ -92,7 +95,7 @@ public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapt
             });
 
             final boolean[] alarmState = {true};
-            alarm.setOnClickListener(v -> {
+            alarm.setOnClickListener(v -> {//알람버튼 클릭시 상태토글
                 if (alarmState[0]) {
                     alarm.setImageResource(android.R.drawable.arrow_down_float);
                     alarmState[0] = false;

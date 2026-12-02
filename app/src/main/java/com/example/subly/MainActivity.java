@@ -63,7 +63,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
 
-    // 날짜를 기준으로 D-Day를 계산
+    // 현재 날짜를 기준으로 D-Day를 계산
     public static String getDday(LocalDate date) {
         long days = ChronoUnit.DAYS.between(LocalDate.now(), date);
 

@@ -30,33 +30,34 @@ import java.util.Locale;
 
 public class HomeFragment extends Fragment {
     DBHelper dbHelper;
-    RecyclerviewAdapter1 adapter1;
-    RecyclerviewAdapter2 adapter2;
-    TextView paid;
-    TextView total_price;
-    TextView more;
-    TextView cd_text;
-    TextView cd_type;
-    TextView cd_price;
-    TextView cd_cycle;
-    TextView cd_day;
-    TextView cd_nextpay;
-    TextView cd_pay_method;
-    TextView cd_memo;
-    TextView summary;
-    ProgressBar progress;
-    TextView nextDday;
-    TextView nextTitle;
-    TextView nextInfo;
-    LinearLayout next;
-    LinearLayout nextEmpty;
-    Button addSub;
-    ImageView arrow1;
-    ImageView arrow2;
-    ImageView arrow3;
-    Dialog detailDialog;
+    RecyclerviewAdapter1 adapter1;//dday기준 정렬된 구독목록 리사이클러뷰
+    RecyclerviewAdapter2 adapter2;//구독 등록순으로 등록된 구독목록 리사이클러뷰
+    TextView paid;//결제한 구독료
+    TextView remain;//남은 구독료
+    TextView total_price;//이번 달 구독료
+    TextView more;//더보기 버튼
+    TextView cd_text;//대화상자 내부 구독명
+    TextView cd_type;//대화상자 내부 구독 종류
+    TextView cd_price;//대화상자 내부 가격
+    TextView cd_cycle;//대화상자 내부 구독주기
+    TextView cd_day;//대화상자 내부 결제일
+    TextView cd_nextpay;//대화상자 내부 다음 결제일
+    TextView cd_pay_method;//대화상자 내부 결제 수단
+    TextView cd_memo;//대화상자 내부 메모
+    TextView summary;//상단 요약
+    ProgressBar progress;//결제한금액/총 결제금액 정도
+    TextView nextDday;//가장 가까운 구독의 dday
+    TextView nextTitle;//가장 가까운 구독의 구독명
+    TextView nextInfo;//가장 가까운 구독의 날짜와 가격
+    LinearLayout next;//가장 가까운 구독
+    LinearLayout nextEmpty;//가까운 구독이 없을때
+    Button addSub;//구독 추가 버튼
+    ImageView arrow1;//노란색 상자의 화살표
+    ImageView arrow2;//보라색 상자의 화살표
+    ImageView arrow3;//검은색 상자의 화살표
+    Dialog detailDialog;//커스텀 대화상자
 
-    Subscription nearestSubscription;
+    Subscription nearestSubscription;//가장 결제일이 가까운 구독
     NumberFormat nf = NumberFormat.getNumberInstance(Locale.KOREA);
 
     public HomeFragment(){
@@ -108,15 +109,16 @@ public class HomeFragment extends Fragment {
         more = view.findViewById(R.id.viewmore);
 
 
-        more.setOnClickListener(v -> {
+        more.setOnClickListener(v -> {//더보기 버튼 클릭시 동적으로 변경후 버튼 숨기기
             LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) rv2.getLayoutParams();
             params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
             rv2.setLayoutParams(params);
-            more.setText("");
+            more.setVisibility(view.GONE);
 
 
         });
         paid = view.findViewById(R.id.paid);
+        remain = view.findViewById(R.id.remain_price);
         total_price = view.findViewById(R.id.total_price);
         progress = view.findViewById(R.id.progress);
         addSub = view.findViewById(R.id.add);
@@ -127,18 +129,18 @@ public class HomeFragment extends Fragment {
                 }
 
         );
-        arrow1.setOnClickListener(v -> {
+        arrow1.setOnClickListener(v -> {//분석화면으로 이동
             ((MainActivity) requireActivity()).replaceFragment(new AnalyzeFragment(),"analyze");
             RadioGroup nav = requireActivity().findViewById(R.id.nav);
             nav.check(R.id.analyzeBtn);
         });
-        arrow2.setOnClickListener(v -> {
+        arrow2.setOnClickListener(v -> {//분석화면으로 이동
             ((MainActivity) requireActivity()).replaceFragment(new AnalyzeFragment(),"analyze");
             RadioGroup nav = requireActivity().findViewById(R.id.nav);
             nav.check(R.id.analyzeBtn);
         });
         nearestSubscription = adapter1.getFirstItem();
-        arrow3.setOnClickListener(v -> {
+        arrow3.setOnClickListener(v -> {//해당 구독의 세부대화상자 표시
             if (nearestSubscription != null) showDetailDialog(nearestSubscription);
         });
 
@@ -169,9 +171,10 @@ public class HomeFragment extends Fragment {
             nextInfo.setText(date.getMonthValue() + "월 " + date.getDayOfMonth() + "일 · " + nf.format(nearestSubscription.getAmount()) + "원");
         }
         if(data.size()<=3){
-            more.setText(" ");
+            more.setVisibility(View.GONE);
         }
 
+        //총결제금액, 결제예정, 결제완료 텍스트및 프로그레스 바를 위한 계산
         long totalAmount = 0;
         long paidAmount = 0;
         int totalCount = 0;
@@ -184,7 +187,6 @@ public class HomeFragment extends Fragment {
 
         // 해당 달에 이미 결제된 금액 합산
         List<PaymentHistory> histories = dbHelper.getPaymentHistories(monthStart.toString(), nextMonthStart.toString());
-
         for (PaymentHistory history : histories) {
             paidAmount += history.getPaidAmount();
         }
@@ -211,12 +213,14 @@ public class HomeFragment extends Fragment {
         else percent = (int) (paidAmount * 100 / totalAmount) ;
 
         paid.setText(nf.format(paidAmount));
+        remain.setText(nf.format(remainingAmount));
         total_price.setText(nf.format(totalAmount));
         summary.setText("구독 "+totalCount+"개 · 연간 예상 "+nf.format(yearTotal));
         progress.setProgress(percent);
 
     }
-    private void showDetailDialog(Subscription item) {
+
+    private void showDetailDialog(Subscription item) {//대화상자 보여주는 함수
         cd_text.setText(item.getName());
         cd_type.setText(item.getCategory());
         cd_price.setText(nf.format(item.getAmount()) + "원");
