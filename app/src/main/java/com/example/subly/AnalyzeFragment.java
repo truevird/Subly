@@ -36,7 +36,7 @@ public class AnalyzeFragment extends Fragment {
     TextView dayAmount;//하루 지출 예상액
     TextView topSubscription;// 가장 많이 나가는 구독
     TextView topPaymentMethod;// 가장 많이 나간 결제 수단
-    TextView monthLabel;// n월달 구독료
+    TextView monthLabel;// "n월 구독료"텍스트
     TextView diff;//지난달보다 n월 더/덜
 
     PaymentAdapter paymentAdapter;//결제 수단 리사이클러뷰
@@ -60,13 +60,13 @@ public class AnalyzeFragment extends Fragment {
         paymentAdapter = new PaymentAdapter();
         rankAdapter = new SubscriptionRankAdapter();
 
-        RecyclerView paymentList = view.findViewById(R.id.pay_list);
-        RecyclerView subscriptionList = view.findViewById(R.id.rank_list);
+        RecyclerView paymentList = view.findViewById(R.id.pay_list);//결제 수단 리사이클러뷰
+        RecyclerView subscriptionList = view.findViewById(R.id.rank_list);//구독목록 리사이클러뷰
 
         paymentList.setNestedScrollingEnabled(false);
         subscriptionList.setNestedScrollingEnabled(false);
-        paymentList.setAdapter(paymentAdapter);
-        subscriptionList.setAdapter(rankAdapter);
+        paymentList.setAdapter(paymentAdapter); //결제 수단 리사이클러뷰
+        subscriptionList.setAdapter(rankAdapter); // 구독순위 리사이클러븊
 
         setupMonthSelector(view);
         updateAnalysis(view);
@@ -74,16 +74,16 @@ public class AnalyzeFragment extends Fragment {
         return view;
     }
 
-    // 최근 6개월의 지출 금액 차트
+    // 최근 6개월의 지출 금액 차트 갱신 함수
     private void updateMonthlyChart(View view, long currentTotal) {
-        View[] bars = {
+        View[] bars ={
                 view.findViewById(R.id.bar1),
                 view.findViewById(R.id.bar2),
                 view.findViewById(R.id.bar3),
                 view.findViewById(R.id.bar4),
                 view.findViewById(R.id.bar5),
                 view.findViewById(R.id.bar6)
-        };
+        };//막대 그래프
 
         TextView[] labels = {
                 view.findViewById(R.id.label1),
@@ -92,10 +92,10 @@ public class AnalyzeFragment extends Fragment {
                 view.findViewById(R.id.label4),
                 view.findViewById(R.id.label5),
                 view.findViewById(R.id.label6)
-        };
+        };// 막대그래프 하단 월
 
-        long[] amounts = new long[6];
-        long maxAmount = 0;
+        long[] amounts = new long[6];//해당 달 지출
+        long maxAmount = 0; //가장 지출이 큰 달의 지출
 
         //6개월 지출 계산
         for (int i = 0; i < 6; i++) {
@@ -108,7 +108,7 @@ public class AnalyzeFragment extends Fragment {
         }
 
         int maxHeight = (int) (64 * getResources().getDisplayMetrics().density + 0.5f);
-        //막대 높이 설정
+        //막대 높이 설정 6개월중 가장 높은 달을 최대 높이로 잡고 그에 비례하여 나머지 달 그래프 설정
         for (int i = 0; i < 6; i++) {
             int height = 0;
             if (maxAmount > 0 && amounts[i] > 0) {
@@ -119,7 +119,7 @@ public class AnalyzeFragment extends Fragment {
             LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) bars[i].getLayoutParams();
             params.height = height;
             params.weight = 0;
-            bars[i].setLayoutParams(params);
+            bars[i].setLayoutParams(params);//동적으로 막대의 높이를 변경
         }
 
         //지난달과 이번달 비교
@@ -143,20 +143,25 @@ public class AnalyzeFragment extends Fragment {
     // 선택한 달의 총 지출 금액을 반환
     private long getMonthTotal(YearMonth month) {
         long total = 0;
+        //paymentHistory를 검색하기 위한 start end
+        String startDate = month.atDay(1).toString();
+        String endDate = month.plusMonths(1).atDay(1).toString();
 
-        if (month.isBefore(YearMonth.now())) {
-            String startDate = month.atDay(1).toString();
-            String endDate = month.plusMonths(1).atDay(1).toString();
+        if (month.isBefore(YearMonth.now())) {//현재보다 과거면 history에서
             List<PaymentHistory> historyList = dbHelper.getPaymentHistories(startDate, endDate);
 
             for (PaymentHistory item : historyList) {
                 total += item.getPaidAmount();
             }
-        } else if (month.equals(YearMonth.now())) {
+        } else if (month.equals(YearMonth.now())) {//현재와 같은 달이면 subsciption에서
             List<Subscription> data = dbHelper.getAllSubscriptions();
             for (Subscription item : data) {
                 if (!isActiveSubscription(item) || !isBillingInMonth(item, month)) continue;
-                total += item.getAmount();
+                total += item.getAmount();//활성화 되어있고 이번달 결제예정이면 합산
+            }
+            List<PaymentHistory> historyList = dbHelper.getPaymentHistories(startDate, endDate);
+            for (PaymentHistory item : historyList) {
+                total += item.getPaidAmount();
             }
         }
 
@@ -173,14 +178,14 @@ public class AnalyzeFragment extends Fragment {
         monthText.setText(selectedMonth.getYear() + "년 " + selectedMonth.getMonthValue() + "월");
         setMonthNextButtonEnabled(next, selectedMonth.isBefore(YearMonth.now()));
 
-        prev.setOnClickListener(v -> {
+        prev.setOnClickListener(v -> {//이전 버튼 클릭
             selectedMonth = selectedMonth.minusMonths(1);
             monthText.setText(selectedMonth.getYear() + "년 " + selectedMonth.getMonthValue() + "월");
-            setMonthNextButtonEnabled(next, selectedMonth.isBefore(YearMonth.now()));
-            updateAnalysis(view);
+            setMonthNextButtonEnabled(next, selectedMonth.isBefore(YearMonth.now()));  // 이전/다음달 이동 버튼 갱신
+            updateAnalysis(view);//해당 월에 맞게 분석화면 갱신
         });
 
-        next.setOnClickListener(v -> {
+        next.setOnClickListener(v -> {//다음 버튼 클릭
             if (selectedMonth.isBefore(YearMonth.now())) {
                 selectedMonth = selectedMonth.plusMonths(1);
                 monthText.setText(selectedMonth.getYear() + "년 " + selectedMonth.getMonthValue() + "월");
@@ -207,11 +212,11 @@ public class AnalyzeFragment extends Fragment {
             totalYearAmount += getYearlyAmount(item);
         }
 
-        yearAmount.setText(nf.format(totalYearAmount));
+        yearAmount.setText(nf.format(totalYearAmount));//1년 예상 구독료
 
-        dayAmount.setText("하루에 " + nf.format(totalYearAmount / 365) + "원꼴이에요");
+        dayAmount.setText("하루에 " + nf.format(totalYearAmount / 365) + "원꼴이에요"); //하루 예상 지출액
 
-        long monthTotal = 0;
+        long monthTotal = 0;//한달 지출
 
         if (isCurrentMonth) {
             List<Subscription> dueSubscriptions = new ArrayList<>();
@@ -223,7 +228,7 @@ public class AnalyzeFragment extends Fragment {
                 dueSubscriptions.add(item);
                 long amount = item.getAmount();
                 monthTotal += amount;
-                categoryMap.put(item.getCategory(), categoryMap.getOrDefault(item.getCategory(), 0L) + amount);
+                categoryMap.put(item.getCategory(), categoryMap.getOrDefault(item.getCategory(), 0L) + amount); //해당 결제수단에 금액을 합산
             }
 
             // 이미 결제된 금액도 이번 달 지출에 포함.
@@ -301,12 +306,12 @@ public class AnalyzeFragment extends Fragment {
         for (int i = 0; i < 4; i++) {
             donuts[i].setVisibility(View.GONE);
             ((View) names[i].getParent()).setVisibility(View.GONE);
-        }
+        }//보이지 않게 초기화
 
         ArrayList<Map.Entry<String, Long>> entries = new ArrayList<>();
         long total = 0;
 
-        for (Map.Entry<String, Long> entry : categoryMap.entrySet()) {
+        for (Map.Entry<String, Long> entry : categoryMap.entrySet()) {//카테고리맵에서 각각의 엔트리를 저장 후 합산
             if (entry.getValue() <= 0) continue;
             entries.add(entry);
             total += entry.getValue();
@@ -321,18 +326,19 @@ public class AnalyzeFragment extends Fragment {
         }
 
         entries.sort((a, b) -> Long.compare(b.getValue(), a.getValue()));
+        //금액 큰순으로 정렬
 
         long[] amounts = new long[4];
         String[] categories = new String[4];
-        ArrayList<Integer> slots = new ArrayList<>();
-        ArrayList<Map.Entry<String, Long>> rest = new ArrayList<>();
+        int categoryCount = 0;
+        ArrayList<Map.Entry<String, Long>> rest = new ArrayList<>();//기타용 저장배열
+
 
         for (Map.Entry<String, Long> entry : entries) {
-            if (slots.size() < 3 && !"기타".equals(entry.getKey())) {
-                int i = slots.size();
-                categories[i] = entry.getKey();
-                amounts[i] = entry.getValue();
-                slots.add(i);
+            if (categoryCount < 3 && !"기타".equals(entry.getKey())) {
+                categories[categoryCount] = entry.getKey();
+                amounts[categoryCount] = entry.getValue();
+                categoryCount++;
             } else {
                 rest.add(entry);
             }
@@ -362,10 +368,12 @@ public class AnalyzeFragment extends Fragment {
                     etc.setVisibility(View.VISIBLE);
                 }
             }
-            slots.add(3);
         }
 
-        int first = slots.get(0);
+        // 가장 많이 지출한 카테고리와 마지막 카테고리 인덱스 찾기
+        int first = 0;
+        int last = 3;
+        // 가장 많이 지출한 카테고리 비율 표시
         int topPercent = (int) Math.round(amounts[first] * 100.0 / total);
         centerPercent.setText(topPercent + "%");
         centerName.setText(categories[first]);
@@ -373,13 +381,13 @@ public class AnalyzeFragment extends Fragment {
 
         int currentProgress = 0;
         long currentAmount = 0;
-        int count = slots.size();
 
-        for (int k = 0; k < count; k++) {
-            int i = slots.get(k);
+        // 카테고리가 존재하는 인덱스만 도넛 그래프로 표시
+        for (int i = 0; i < 4; i++) {
+            if (categories[i] == null) continue;
+
             currentAmount += amounts[i];
-
-            int endProgress = (k == count - 1) ? 1000 : (int) Math.round(currentAmount * 1000.0 / total);
+            int endProgress = (i == last) ? 1000 : (int) Math.round(currentAmount * 1000.0 / total);
             int progress = endProgress - currentProgress;
 
             donuts[i].setMax(1000);

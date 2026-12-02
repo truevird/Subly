@@ -36,8 +36,8 @@ public class RecyclerviewAdapter2 extends RecyclerView.Adapter<RecyclerviewAdapt
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Subscription item = mdata.get(position);
         holder.name.setText(item.getName());
-        holder.cycle.setText("-" + item.getPaymentCycle() + " " + LocalDate.parse(item.getStartPaymentDay()).getDayOfMonth() + "일");
-        holder.cycle2.setText(item.getBillingDay());
+        holder.avatar.setText(item.getName().substring(0, 1).toUpperCase(Locale.KOREA));
+        holder.cycle.setText(item.getPaymentCycle() + " " + LocalDate.parse(item.getStartPaymentDay()).getDayOfMonth() + "일");
         holder.amount.setText(nf.format(item.getAmount()) + "원");
     }
 
@@ -59,18 +59,19 @@ public class RecyclerviewAdapter2 extends RecyclerView.Adapter<RecyclerviewAdapt
         notifyDataSetChanged();
     }
 
+
     class ViewHolder extends RecyclerView.ViewHolder {
         TextView name;
         TextView cycle;
-        TextView cycle2;
         TextView amount;
+        TextView avatar;
         ImageView alarm;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
             name = itemView.findViewById(R.id.name2);
             cycle = itemView.findViewById(R.id.payday);
-            cycle2 = itemView.findViewById(R.id.payday2);
+            avatar = itemView.findViewById(R.id.avatar2);
             amount = itemView.findViewById(R.id.amount2);
             alarm = itemView.findViewById(R.id.alarm2);
             alarm.setSelected(true);

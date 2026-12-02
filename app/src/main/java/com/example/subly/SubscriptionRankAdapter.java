@@ -25,17 +25,17 @@ public class SubscriptionRankAdapter extends RecyclerView.Adapter<SubscriptionRa
     private long totalAmount;
     NumberFormat nf = NumberFormat.getNumberInstance(Locale.KOREA);
 
-    // 과거 달은 실제 결제 이력으로 집계
+    // 과거 달은 실제 결제 이력으로 집계, 프래그먼트에서 호출됨
     public void setPaymentHistories(List<PaymentHistory> histories) {
         setData(null, histories);
     }
 
-    // 이번 달은 실제 결제 이력과 결제 예정 구독 합산
+    // 이번 달은 실제 결제 이력과 결제 예정 구독 합산, 프래그먼트에서 호출됨
     public void setSubscriptions(List<Subscription> subscriptions, List<PaymentHistory> histories) {
         setData(subscriptions, histories);
     }
 
-    // 구독별 금액을 합산하고 상위 4개를 저장
+    // 구독별 금액을 합산하고 구독내역 저장
     private void setData(List<Subscription> subscriptions, List<PaymentHistory> histories) {
         Map<Integer, Long> amountMap = new LinkedHashMap<>();
         Map<Integer, String> nameMap = new LinkedHashMap<>();
@@ -71,7 +71,7 @@ public class SubscriptionRankAdapter extends RecyclerView.Adapter<SubscriptionRa
         List<Integer> sortedIds = new ArrayList<>(amountMap.keySet());
         sortedIds.sort((first, second) -> Long.compare(amountMap.get(second), amountMap.get(first)));
 
-        int count = Math.min(MAX_ITEMS, sortedIds.size());
+        int count = Math.min(MAX_ITEMS, sortedIds.size());//상위 4개만 출력
         for (int i = 0; i < count; i++) {
             int id = sortedIds.get(i);
             subscriptionNames.add(nameMap.get(id));
