@@ -56,8 +56,8 @@ public class CalendarFragment extends Fragment {
 
     private DBHelper dbHelper;
     // 화면 요소
-    private RecyclerView calendarRecyclerView;
-    private RecyclerView scheduleRecyclerView;
+    private RecyclerView calendarRecyclerView;//달력을 보여줄 리사이클러뷰
+    private RecyclerView scheduleRecyclerView;//해당 일의 구독목록을 보여줄 리사이클러뷰
     private TextView monthText;
     private TextView selectedDateText;
     private TextView ddayText;
@@ -102,7 +102,6 @@ public class CalendarFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
 
         View view = inflater.inflate(R.layout.calendar_fragment, container, false);
-
         dbHelper = new DBHelper(requireContext());
 
         // 화면 연결
@@ -117,8 +116,11 @@ public class CalendarFragment extends Fragment {
         scheduleRecyclerView = view.findViewById(R.id.scheduleRecyclerView);
 
 
-        // 달력 어댑터
-        calendarAdapter = new CalendarAdapter(date -> {
+        // 달력 어댑터 선언 및 클릭시 동작 설정
+        calendarAdapter = new CalendarAdapter(v -> {
+
+            // 클릭한 View에 저장된 날짜 가져오기
+            LocalDate date = (LocalDate) v.getTag();
             // 선택 날짜 변경
             selectedDate = date;
             // 달력 선택 표시 갱신
@@ -134,7 +136,17 @@ public class CalendarFragment extends Fragment {
 
         // 결제 내역 어댑터
         scheduleAdapter = new CalendarScheduleAdapter();
-        scheduleAdapter.setClickListener(item -> Toast.makeText(requireContext(), item.name + " - " + item.type, Toast.LENGTH_SHORT).show());
+        scheduleAdapter.setClickListener(v -> {
+            Object item = v.getTag();
+            if (item instanceof Subscription) {
+                Subscription subscription = (Subscription) item;
+                Toast.makeText(requireContext(),subscription.getName() + " - 결제 예정", Toast.LENGTH_SHORT).show();
+
+            } else if (item instanceof PaymentHistory) {
+                PaymentHistory history = (PaymentHistory) item;
+                Toast.makeText(requireContext(),history.getSubscriptionName() + " - 결제 완료",Toast.LENGTH_SHORT).show();
+            }
+        });
 
         scheduleRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         scheduleRecyclerView.setAdapter(scheduleAdapter);
@@ -279,30 +291,10 @@ public class CalendarFragment extends Fragment {
 
     // 선택 날짜의 결제 내역 갱신
     private void updateScheduleList() {
-        List<CalendarScheduleAdapter.CalendarSchedule> scheduleList = new ArrayList<>();
-        // 1. 결제 예정 구독
-        for (Subscription item : subscriptionList) {
-            if (!isActiveSubscription(item)) {
-                continue;
-            }
-            LocalDate billingDate = LocalDate.parse(item.getBillingDay());
-            if (billingDate.equals(selectedDate)) {
-                scheduleList.add(new CalendarScheduleAdapter.CalendarSchedule(item.getName(), item.getAmount(), "결제 예정"));
-            }
-        }
-
-        // 2. 결제 기록
-        for (PaymentHistory item : historyList) {
-            LocalDate paidDate = LocalDate.parse(item.getPaidDate());
-            if (paidDate.equals(selectedDate)) {
-                scheduleList.add(new CalendarScheduleAdapter.CalendarSchedule(item.getSubscriptionName(), item.getPaidAmount(), "결제 완료"));
-            }
-        }
-
-        // 스케줄 어댑터 데이터 갱신
-        scheduleAdapter.setData(scheduleList);
+        // 전체 구독 목록, 결제 기록, 선택 날짜 전달
+        scheduleAdapter.setData(subscriptionList, historyList, selectedDate);
     }
-    private void loadCalendarsAndSync() {
+    private void loadCalendarsAndSync() {//기존 캘린더와 연동하는기능
 
         ContentResolver resolver = requireContext().getContentResolver();
 
@@ -311,10 +303,10 @@ public class CalendarFragment extends Fragment {
         int totalCount = 0;
 
         String[] projection = {
-            CalendarContract.Calendars._ID,
-            CalendarContract.Calendars.CALENDAR_DISPLAY_NAME,
-            CalendarContract.Calendars.ACCOUNT_NAME,
-            CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL
+                CalendarContract.Calendars._ID,
+                CalendarContract.Calendars.CALENDAR_DISPLAY_NAME,
+                CalendarContract.Calendars.ACCOUNT_NAME,
+                CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL
         };
 
         try (Cursor cursor = resolver.query(CalendarContract.Calendars.CONTENT_URI, projection,null,null,CalendarContract.Calendars.CALENDAR_DISPLAY_NAME + " ASC")) {

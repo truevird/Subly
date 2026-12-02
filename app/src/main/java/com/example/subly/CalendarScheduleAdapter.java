@@ -1,5 +1,7 @@
 package com.example.subly;
 
+import static com.example.subly.MainActivity.isActiveSubscription;
+
 import android.graphics.Color;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -11,6 +13,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.text.NumberFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -20,32 +23,73 @@ public class CalendarScheduleAdapter extends RecyclerView.Adapter<CalendarSchedu
     private static final int TYPE_NORMAL = 0;
     private static final int TYPE_EMPTY = 1;
 
-    private final List<CalendarSchedule> mData = new ArrayList<>();
-    private OnScheduleClickListener clickListener;
+    // 결제 예정 구독 목록
+    private final List<Subscription> plannedData = new ArrayList<>();
+    // 실제 결제 기록 목록
+    private final List<PaymentHistory> historyData = new ArrayList<>();
+    private View.OnClickListener clickListener;
     NumberFormat nf = NumberFormat.getNumberInstance(Locale.KOREA);
 
-    public interface OnScheduleClickListener {
-        void onScheduleClick(CalendarSchedule item);
-    }
-
-    public void setClickListener(OnScheduleClickListener listener) {
+    // 클릭 리스너 설정
+    public void setClickListener(View.OnClickListener listener) {
         clickListener = listener;
     }
 
+
     // 선택된 날짜의 결제 목록을 갱신
-    public void setData(List<CalendarSchedule> data) {
-        mData.clear();
-        if (data != null) {
-            mData.addAll(data);
+    // 전달받은 데이터에서 선택한 날짜에 해당하는 결제 내역만 추출
+    public void setData(List<Subscription> subscriptions,
+                        List<PaymentHistory> histories,
+                        LocalDate selectedDate) {
+
+        plannedData.clear();
+        historyData.clear();
+
+        // 선택 날짜의 결제 예정 구독 추출
+        if (subscriptions != null && selectedDate != null) {
+            for (Subscription item : subscriptions) {
+
+                if (!isActiveSubscription(item)) {
+                    continue;
+                }
+
+                try {
+                    LocalDate billingDate = LocalDate.parse(item.getBillingDay());
+
+                    if (billingDate.equals(selectedDate)) {
+                        plannedData.add(item);
+                    }
+                } catch (Exception e) {
+                    // 날짜 형식이 잘못된 구독은 제외
+                }
+            }
         }
+
+        // 선택 날짜의 실제 결제 기록 추출
+        if (histories != null && selectedDate != null) {
+            for (PaymentHistory item : histories) {
+
+                try {
+                    LocalDate paidDate = LocalDate.parse(item.getPaidDate());
+
+                    if (paidDate.equals(selectedDate)) {
+                        historyData.add(item);
+                    }
+                } catch (Exception e) {
+                    // 날짜 형식이 잘못된 결제 기록은 제외
+                }
+            }
+        }
+
         notifyDataSetChanged();
     }
 
     @Override
     public int getItemViewType(int position) {
-        if (mData.isEmpty()) {
+        if (plannedData.isEmpty() && historyData.isEmpty()) {
             return TYPE_EMPTY;
         }
+
         return TYPE_NORMAL;
     }
 
@@ -69,52 +113,66 @@ public class CalendarScheduleAdapter extends RecyclerView.Adapter<CalendarSchedu
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        if (getItemViewType(position) == TYPE_EMPTY) return;
-        CalendarSchedule item = mData.get(position);
-        //구독 이름
-        holder.name.setText(item.name);
-        // 첫 글자
-        if (item.name != null && !item.name.isEmpty()) {
-            holder.avatar.setText(item.name.substring(0, 1).toUpperCase(Locale.KOREA));
 
+        if (getItemViewType(position) == TYPE_EMPTY) {
+            return;
+        }
+
+        String name;
+        long amount;
+        Object item;
+
+        // 결제 예정 구독
+        if (position < plannedData.size()) {
+
+            Subscription subscription = plannedData.get(position);
+
+            name = subscription.getName();
+            amount = subscription.getAmount();
+            item = subscription;
+
+            holder.amount.setTextColor(Color.parseColor("#2F80ED"));
+
+        } else {
+
+            // 실제 결제 기록
+            int index = position - plannedData.size();
+
+            PaymentHistory history = historyData.get(index);
+
+            name = history.getSubscriptionName();
+            amount = history.getPaidAmount();
+            item = history;
+
+            holder.amount.setTextColor(Color.parseColor("#20A56B"));
+        }
+
+        // 구독 이름 표시
+        holder.name.setText(name);
+
+        // 구독 이름의 첫 글자 표시
+        if (name != null && !name.isEmpty()) {
+            holder.avatar.setText(name.substring(0, 1).toUpperCase(Locale.KOREA));
         } else {
             holder.avatar.setText("?");
         }
-        //결제 금액
-        holder.amount.setText(nf.format(item.amount) + "원");
-        // 예정과 완료 구분
-        if ("결제 예정".equals(item.type)) {
-            holder.amount.setTextColor(Color.parseColor("#2F80ED"));
-        } else {
-            holder.amount.setTextColor(Color.parseColor("#20A56B"));
-        }
-        //항목 클릭
-        holder.itemView.setOnClickListener(v -> {
-            if (clickListener != null) clickListener.onScheduleClick(item);
-        });
+
+        // 금액 표시
+        holder.amount.setText(nf.format(amount) + "원");
+
+        // 실제 데이터 객체를 클릭한 View에 저장
+        holder.itemView.setTag(item);
+
+        // 항목 클릭
+        holder.itemView.setOnClickListener(clickListener);
     }
 
     @Override
     public int getItemCount() {
-        if (mData.isEmpty()) {
-            return 1;
-        }
-        return mData.size();
+        int count = plannedData.size() + historyData.size();
+        return count == 0 ? 1 : count;
     }
 
-
-    // 달력 화면에서 한 줄로 표시할 결제 일정 정보
-    public static class CalendarSchedule {
-        public String name;
-        public long amount;
-        public String type;
-
-        public CalendarSchedule(String name, long amount, String type) {
-            this.name = name;
-            this.amount = amount;
-            this.type = type;
-        }
-    }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
         TextView avatar;

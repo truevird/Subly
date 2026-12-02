@@ -19,16 +19,14 @@ import java.util.Set;
 
 public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.ViewHolder> {
     private final List<LocalDate> mData = new ArrayList<>();
-    private final Set<LocalDate> plannedDates = new HashSet<>();
-    private final Set<LocalDate> historyDates = new HashSet<>();
-    private LocalDate selectedDate;
-    private final OnDateClickListener clickListener;
+    private final Set<LocalDate> plannedDates = new HashSet<>();//결제예정일(도트에 사용)
+    private final Set<LocalDate> historyDates = new HashSet<>();//결제기록(도트에 사용)
+    private LocalDate selectedDate;//선택한 날짜(배경색 변경 및 현재날짜 반환)
+    // 클릭 리스너
+    private final View.OnClickListener clickListener;
 
-    public interface OnDateClickListener {
-        void onDateClick(LocalDate date);
-    }
-
-    public CalendarAdapter(OnDateClickListener listener) {
+    // 클릭 리스너 전달
+    public CalendarAdapter(View.OnClickListener listener) {
         clickListener = listener;
     }
 
@@ -45,7 +43,7 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.ViewHo
         notifyDataSetChanged();
     }
 
-    // 선택된 날짜 표시만 변경
+    // 선택된 날짜로 변경
     public void setSelectedDate(LocalDate date) {
         selectedDate = date;
         notifyDataSetChanged();
@@ -68,6 +66,7 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.ViewHo
             holder.plannedDot.setVisibility(View.GONE);
             holder.historyDot.setVisibility(View.GONE);
             holder.calendarDayItem.setBackground(makeBackground(false));
+            holder.calendarDayItem.setTag(null);
             holder.calendarDayItem.setOnClickListener(null);
             return;
         }
@@ -89,9 +88,11 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.ViewHo
         // 선택 날짜 배경
         holder.calendarDayItem.setBackground(makeBackground(date.equals(selectedDate)));
         // 날짜 클릭
-        holder.calendarDayItem.setOnClickListener(v -> {
-            if (clickListener != null) clickListener.onDateClick(date);
-        });
+        // 클릭한 날짜를 View에 저장
+        holder.calendarDayItem.setTag(date);
+        // 클릭 리스너 등록
+        holder.calendarDayItem.setOnClickListener(clickListener);
+
         holder.plannedDot.setBackground(makeDot(Color.parseColor("#2F80ED")));
         holder.historyDot.setBackground(makeDot(Color.parseColor("#20A56B")));
     }
