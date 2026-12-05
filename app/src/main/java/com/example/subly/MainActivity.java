@@ -2,6 +2,8 @@ package com.example.subly;
 
 import android.Manifest;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 
@@ -95,7 +97,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // 월 이동 버튼의 활성화 상태와 색상을 함께 변경
-    public static void setMonthNextButtonEnabled(ImageButton button, boolean enabled) {
+    public static void setMonthNextButtonEnabled(android.widget.ImageButton button, boolean enabled) {
         button.setEnabled(enabled);
         button.setAlpha(enabled ? 1.0f : 0.45f);
         button.setImageTintList(ColorStateList.valueOf(enabled ? Color.DKGRAY : Color.LTGRAY));

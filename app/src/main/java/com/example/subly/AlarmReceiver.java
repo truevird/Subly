@@ -7,17 +7,24 @@ import android.app.NotificationManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class AlarmReceiver extends BroadcastReceiver {
 
     DBHelper dbHelper;
     String CHANNEL_ID = "subscription_alarm";
+    // SharedPreferences 설정
+    private static final String PREF_NAME = "subly_settings";
+    private static final String KEY_ALARM_DAYS = "alarm_days";
 
     public void onReceive(Context context, Intent intent) {
 
@@ -32,6 +39,22 @@ public class AlarmReceiver extends BroadcastReceiver {
 
             List<Subscription> subList = dbHelper.getAllSubscriptions();
 
+            // SharedPreferences에서 알람 주기 가져오기
+            SharedPreferences preferences =
+                    context.getSharedPreferences(
+                            PREF_NAME,
+                            Context.MODE_PRIVATE
+                    );
+
+            // 기본값은 7일 전, 1일 전
+            Set<String> defaultDays = new HashSet<>(Arrays.asList("7", "1"));
+
+            Set<String> savedDays = preferences.getStringSet(KEY_ALARM_DAYS, defaultDays);
+
+            // 저장된 알람 주기 복사, 변경된게 없으면 기존 1일전, 7일전 고정
+            Set<String> reminderDays = savedDays == null  ? defaultDays : new HashSet<>(savedDays);
+
+
             for (Subscription item : subList) {
                 if (!Integer.valueOf(1).equals(item.getSubscribeActive())
                         || !Integer.valueOf(1).equals(item.getAlarmActive())) {
@@ -41,12 +64,8 @@ public class AlarmReceiver extends BroadcastReceiver {
                 LocalDate billingDate = LocalDate.parse(item.getBillingDay());
                 long remainingDays = ChronoUnit.DAYS.between(today, billingDate);
 
-                if (remainingDays == 7 || remainingDays == 1) {
-                    showNotification(
-                            context.getApplicationContext(),
-                            item,
-                            remainingDays
-                    );
+                if (reminderDays.contains(String.valueOf(remainingDays))) {
+                    showNotification(context.getApplicationContext(), item, remainingDays);
                 }
             }
         } finally {
