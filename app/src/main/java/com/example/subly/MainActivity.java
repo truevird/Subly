@@ -1,9 +1,9 @@
 package com.example.subly;
 
-import android.graphics.Color;
-import android.content.res.ColorStateList;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
-import android.widget.ImageButton;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -33,14 +33,25 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        if (savedInstanceState == null) {
+            replaceFragment(new HomeFragment(), "home");
+        }
+        findViewById(R.id.homeBtn).setOnClickListener(v -> replaceFragment(new HomeFragment(),"home"));
+        findViewById(R.id.calendarBtn).setOnClickListener(v -> replaceFragment(new CalendarFragment(),"calendar"));
+        findViewById(R.id.analyzeBtn).setOnClickListener(v -> replaceFragment(new AnalyzeFragment(),"analyze"));
+        findViewById(R.id.addSubBtn).setOnClickListener(v -> replaceFragment(new AddSubFragment(),"addsub"));
+        findViewById(R.id.settingBtn).setOnClickListener(v -> replaceFragment(new SettingFragment(),"setting"));
 
-        if (savedInstanceState == null) replaceFragment(new HomeFragment(), "home");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
 
-        findViewById(R.id.homeBtn).setOnClickListener(v -> replaceFragment(new HomeFragment(), "home"));
-        findViewById(R.id.calendarBtn).setOnClickListener(v -> replaceFragment(new CalendarFragment(), "calendar"));
-        findViewById(R.id.analyzeBtn).setOnClickListener(v -> replaceFragment(new AnalyzeFragment(), "analyze"));
-        findViewById(R.id.addSubBtn).setOnClickListener(v -> replaceFragment(new AddSubFragment(), "addsub"));
-        findViewById(R.id.settingBtn).setOnClickListener(v -> replaceFragment(new SettingFragment(), "setting"));
+            requestPermissions(
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    1002
+            );
+        }
+        AlarmScheduler.addSchedule(this);
     }
 
     // 화면을 교체하는 기능은 현재 Activity의 FragmentManager를 사용
