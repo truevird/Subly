@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Subly</string>
-    <string name="sms_detection_description">새로 받은 SMS에서 구독 결제를 찾아 등록 후보로 보여줘요.</string>
+    <string name="sms_detection_description">새로 받은 SMS에서 구독 결제를 찾아 등록 후보로 보여줍니다.</string>
     <string name="sms_detection_enable">SMS 결제 감지 켜기</string>
     <string name="sms_detection_enabled">SMS 결제 감지 사용 중</string>
     <string name="pending_subscription_title">해당 구독 서비스를 결제하셨나요?</string>
