@@ -117,6 +117,10 @@ public class Subscription {
                 return alarm_active;
         }
 
+        void setAlarmActive(boolean enabled) {
+                alarm_active = enabled ? 1 : 0;
+        }
+
         static LocalDate firstBillingDateOnOrAfter(LocalDate start, LocalDate earliest, String cycle) {
                 if (!start.isBefore(earliest)) {
                         return start;

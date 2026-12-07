@@ -6,6 +6,7 @@ import static com.example.subly.MainActivity.isActiveSubscription;
 import android.app.Dialog;
 import android.database.sqlite.SQLiteException;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -117,6 +118,7 @@ public class HomeFragment extends Fragment {
         recyclerView2.setLayoutManager(new GridLayoutManager(requireContext(),1));
         recyclerView2.setAdapter(adapter2);
         adapter2.setmClickListener((view1, item) -> showDetailDialog(item));
+        adapter2.setAlarmToggleListener(this::saveSubscriptionAlarm);
         View rv2 = view.findViewById(R.id.rv2);
         more = view.findViewById(R.id.viewmore);
 
@@ -386,6 +388,18 @@ public class HomeFragment extends Fragment {
                 },
                 () -> editDialog = null
         );
+    }
+
+    private boolean saveSubscriptionAlarm(int id, boolean enabled) {
+        try {
+            if (dbHelper.updateSubscriptionAlarm(id, enabled)) {
+                return true;
+            }
+        } catch (SQLiteException e) {
+            Log.e("HomeFragment", "Failed to save subscription alarm", e);
+        }
+        Toast.makeText(requireContext(), R.string.subscription_alarm_save_error, Toast.LENGTH_SHORT).show();
+        return false;
     }
 
     private boolean saveEditedSubscription(Subscription updated) {

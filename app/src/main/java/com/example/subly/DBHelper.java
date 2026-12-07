@@ -317,6 +317,14 @@ public class DBHelper extends SQLiteOpenHelper {
         return result;
     }
 
+    public boolean updateSubscriptionAlarm(int id, boolean enabled) {
+        ContentValues values = new ContentValues();
+        values.put("alarm_active", enabled ? 1 : 0);
+        return getWritableDatabase().update(
+                "Subscription", values, "id = ?", new String[]{String.valueOf(id)}
+        ) == 1;
+    }
+
     public boolean updateSubscription(Subscription subscription) {
         String[] idArgs = {String.valueOf(subscription.getId())};
         ContentValues values = new ContentValues();
