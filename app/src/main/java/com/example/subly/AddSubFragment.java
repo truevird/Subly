@@ -105,7 +105,9 @@ public class AddSubFragment extends Fragment implements View.OnClickListener{
 
         if(view.getId()==R.id.datepick||view.getId()==R.id.AddSub_subscribePaymentStartDay){
             Calendar calendar = Calendar.getInstance();
-            EditText dateText = view.findViewById(R.id.AddSub_subscribePaymentStartDay);
+            EditText dateText = requireView().findViewById(
+                    R.id.AddSub_subscribePaymentStartDay
+            );
             int cyear = calendar.get(Calendar.YEAR);
             int cmonth = calendar.get(Calendar.MONTH);
             int cdayOfMonth = calendar.get(Calendar.DAY_OF_MONTH);

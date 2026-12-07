@@ -1,4 +1,3 @@
-
 package com.example.subly;
 
 import android.Manifest;
@@ -16,9 +15,12 @@ import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationManagerCompat;
@@ -39,6 +41,11 @@ public class SettingFragment extends Fragment {
     private TextView permissionStatusText;
     private TextView versionText;
     private TextView alarmDaysText;
+
+    private final ActivityResultLauncher<String> smsPermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(),
+            granted -> updateSmsPermissionButton()
+    );
 
     public SettingFragment() {
     }
@@ -69,6 +76,7 @@ public class SettingFragment extends Fragment {
         view.findViewById(R.id.btnResetDatabase).setOnClickListener(v -> confirmDatabaseReset());
         // 알람 주기 설정
         view.findViewById(R.id.btnAlarmDays).setOnClickListener(v -> showAlarmDaysDialog());
+        view.findViewById(R.id.enable_sms_detection).setOnClickListener(v -> smsPermission.launch(Manifest.permission.RECEIVE_SMS));
     }
 
     @Override
@@ -76,6 +84,7 @@ public class SettingFragment extends Fragment {
         super.onResume();
         updatePermissionStatus();
         updateAlarmDaysText();
+        updateSmsPermissionButton();
     }
 
 
@@ -241,6 +250,18 @@ public class SettingFragment extends Fragment {
         }
 
         alarmDaysText.setText(result.toString());
+    }
+
+    private void updateSmsPermissionButton() {
+        View view = getView();
+        if (view == null) {
+            return;
+        }
+        boolean granted = requireContext().checkSelfPermission(Manifest.permission.RECEIVE_SMS)
+                == PackageManager.PERMISSION_GRANTED;
+        Button button = view.findViewById(R.id.enable_sms_detection);
+        button.setText(granted ? R.string.sms_detection_enabled : R.string.sms_detection_enable);
+        button.setEnabled(!granted);
     }
 
 }

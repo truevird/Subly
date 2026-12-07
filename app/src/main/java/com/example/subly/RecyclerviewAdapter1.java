@@ -57,7 +57,13 @@ public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapt
     // 결제 예정일이 빠른 순으로 정렬
     public void updateData(List<Subscription> subscriptions) {
         mdata.clear();
-        if (subscriptions != null) mdata.addAll(subscriptions);
+        if (subscriptions != null) {
+            for (Subscription subscription : subscriptions) {
+                if (MainActivity.isActiveSubscription(subscription)) {
+                    mdata.add(subscription);
+                }
+            }
+        }
 
         mdata.sort((item1, item2) -> LocalDate.parse(item1.getBillingDay()).compareTo(LocalDate.parse(item2.getBillingDay())));
         notifyDataSetChanged();

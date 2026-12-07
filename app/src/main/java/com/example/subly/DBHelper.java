@@ -8,13 +8,16 @@ import android.database.sqlite.SQLiteOpenHelper;
 import android.database.sqlite.SQLiteStatement;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class DBHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "subly.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
+    private static final String PENDING_SUBSCRIPTIONS = "PendingSubscription";
 
     public DBHelper(Context context){
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -88,11 +91,70 @@ public class DBHelper extends SQLiteOpenHelper {
                         "VALUES (3, '2026-10-10', 5800);"
         );
 
+        createPendingSubscriptionTable(sqLiteDatabase);
     }
 
     @Override
-    public void onUpgrade(SQLiteDatabase sqLiteDatabase, int i, int i1) {
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        if (oldVersion < 2) {
+            createPendingSubscriptionTable(db);
+        }
+    }
 
+    private void createPendingSubscriptionTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE " + PENDING_SUBSCRIPTIONS + " ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "service_name TEXT NOT NULL, "
+                + "amount INTEGER NOT NULL CHECK (amount >= 0), "
+                + "paid_date TEXT, "
+                + "received_at INTEGER NOT NULL)");
+    }
+
+    public void insertPendingSubscription(
+            String serviceName, long amount, LocalDate paidDate, long receivedAt
+    ) {
+        ContentValues values = new ContentValues();
+        values.put("service_name", serviceName);
+        values.put("amount", amount);
+        values.put("paid_date", paidDate == null ? null : paidDate.toString());
+        values.put("received_at", receivedAt);
+        getWritableDatabase().insertOrThrow(PENDING_SUBSCRIPTIONS, null, values);
+    }
+
+    PendingSubscription getNextPendingSubscription() {
+        String[] columns = {"id", "service_name", "amount", "paid_date"};
+        try (Cursor cursor = getReadableDatabase().query(
+                PENDING_SUBSCRIPTIONS, columns, null, null, null, null,
+                "received_at ASC, id ASC", "1"
+        )) {
+            if (!cursor.moveToFirst()) {
+                return null;
+            }
+            return new PendingSubscription(
+                    cursor.getLong(0), cursor.getString(1), cursor.getLong(2), cursor.getString(3)
+            );
+        }
+    }
+
+    public boolean deletePendingSubscription(long id) {
+        return getWritableDatabase().delete(
+                PENDING_SUBSCRIPTIONS, "id = ?", new String[]{String.valueOf(id)}
+        ) == 1;
+    }
+
+    public boolean confirmPendingSubscription(long id, Subscription subscription) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            // 후보가 남아 있을 때만 저장하고, 저장에 실패하면 삭제도 되돌린다.
+            if (!deletePendingSubscription(id) || !insertSubscription(subscription)) {
+                return false;
+            }
+            db.setTransactionSuccessful();
+            return true;
+        } finally {
+            db.endTransaction();
+        }
     }
     
     public List<Subscription> getAllSubscriptions() {
@@ -253,6 +315,73 @@ public class DBHelper extends SQLiteOpenHelper {
             }
         }
         return result;
+    }
+
+    public boolean updateSubscriptionAlarm(int id, boolean enabled) {
+        ContentValues values = new ContentValues();
+        values.put("alarm_active", enabled ? 1 : 0);
+        return getWritableDatabase().update(
+                "Subscription", values, "id = ?", new String[]{String.valueOf(id)}
+        ) == 1;
+    }
+
+    public boolean updateSubscription(Subscription subscription) {
+        String[] idArgs = {String.valueOf(subscription.getId())};
+        ContentValues values = new ContentValues();
+        values.put("Name", subscription.getName());
+        values.put("Category", subscription.getCategory());
+        values.put("amount", subscription.getAmount());
+        values.put("payment_cycle", subscription.getPaymentCycle());
+        values.put("startPayment_day", subscription.getStartPaymentDay());
+        values.put("payment_method", subscription.getPaymentMethod());
+        values.put("memo", subscription.getMemo());
+        values.put("subscribe_active", subscription.getSubscribeActive());
+        values.put("alarm_active", subscription.getAlarmActive());
+
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            String[] columns = {"startPayment_day", "payment_cycle", "billing_day", "subscribe_active"};
+            try (Cursor cursor = db.query("Subscription", columns, "id = ?", idArgs,
+                    null, null, null)) {
+                if (!cursor.moveToFirst()) {
+                    return false;
+                }
+
+                LocalDate today = LocalDate.now();
+                boolean scheduleChanged =
+                        !Objects.equals(cursor.getString(0), subscription.getStartPaymentDay())
+                                || !Objects.equals(cursor.getString(1), subscription.getPaymentCycle());
+                boolean reactivated = cursor.getInt(3) != 1
+                        && Integer.valueOf(1).equals(subscription.getSubscribeActive());
+                if (scheduleChanged || (reactivated && isMissingOrOverdue(cursor.getString(2), today))) {
+                    LocalDate start = LocalDate.parse(subscription.getStartPaymentDay());
+                    LocalDate nextBilling = Subscription.firstBillingDateOnOrAfter(
+                            start, today, subscription.getPaymentCycle()
+                    );
+                    values.put("billing_day", nextBilling.toString());
+                }
+            }
+
+            boolean updated = db.update("Subscription", values, "id = ?", idArgs) == 1;
+            if (updated) {
+                db.setTransactionSuccessful();
+            }
+            return updated;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private boolean isMissingOrOverdue(String billingDay, LocalDate today) {
+        if (billingDay == null) {
+            return true;
+        }
+        try {
+            return LocalDate.parse(billingDay).isBefore(today);
+        } catch (DateTimeParseException e) {
+            return true;
+        }
     }
 
     public void updateExpiredSubscription(String today){

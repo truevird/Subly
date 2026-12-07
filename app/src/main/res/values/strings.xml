@@ -1,5 +1,29 @@
 <resources>
     <string name="app_name">Subly</string>
+    <string name="sms_detection_description">새로 받은 SMS에서 구독 결제를 찾아 등록 후보로 보여줘요.</string>
+    <string name="sms_detection_enable">SMS 결제 감지 켜기</string>
+    <string name="sms_detection_enabled">SMS 결제 감지 사용 중</string>
+    <string name="pending_subscription_title">해당 구독 서비스를 결제하셨나요?</string>
+    <string name="pending_subscription_cancel">취소</string>
+    <string name="pending_service_name">서비스 이름</string>
+    <string name="pending_amount">결제 금액 (원)</string>
+    <string name="pending_paid_date_hint">YYYY-MM-DD</string>
+    <string name="pending_category">카테고리</string>
+    <string name="pending_cycle">결제 주기</string>
+    <string name="pending_choose_cycle">결제 주기를 선택해 주세요.</string>
+    <string name="pending_name_required">서비스 이름을 입력해 주세요.</string>
+    <string name="pending_invalid_amount">0 이상의 금액을 숫자로 입력해 주세요.</string>
+    <string name="pending_invalid_date">오늘 이전 또는 오늘 날짜를 YYYY-MM-DD로 입력해 주세요.</string>
+    <string name="pending_unavailable">이미 처리된 구독 후보예요.</string>
+    <string name="pending_save_error">후보를 처리하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="edit_subscription_title">구독 수정</string>
+    <string name="edit_subscription_confirm">확인</string>
+    <string name="edit_subscription_start_date">결제 시작일</string>
+    <string name="edit_subscription_select_start">날짜 선택</string>
+    <string name="edit_subscription_active">구독 활성화</string>
+    <string name="edit_subscription_invalid_start">유효한 날짜를 YYYY-MM-DD로 입력해 주세요.</string>
+    <string name="edit_subscription_missing">수정할 구독을 찾을 수 없어요.</string>
+    <string name="edit_subscription_save_error">구독 정보를 저장하지 못했어요. 다시 시도해 주세요.</string>
 
     <string-array name="subscribe_category">
         <item>OTT</item>

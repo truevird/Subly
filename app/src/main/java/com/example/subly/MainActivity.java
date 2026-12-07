@@ -2,10 +2,11 @@ package com.example.subly;
 
 import android.Manifest;
 import android.content.pm.PackageManager;
-import android.content.res.ColorStateList;
-import android.graphics.Color;
 import android.os.Build;
+import android.graphics.Color;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.widget.ImageButton;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -16,9 +17,11 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
+import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -33,14 +36,6 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        if (savedInstanceState == null) {
-            replaceFragment(new HomeFragment(), "home");
-        }
-        findViewById(R.id.homeBtn).setOnClickListener(v -> replaceFragment(new HomeFragment(),"home"));
-        findViewById(R.id.calendarBtn).setOnClickListener(v -> replaceFragment(new CalendarFragment(),"calendar"));
-        findViewById(R.id.analyzeBtn).setOnClickListener(v -> replaceFragment(new AnalyzeFragment(),"analyze"));
-        findViewById(R.id.addSubBtn).setOnClickListener(v -> replaceFragment(new AddSubFragment(),"addsub"));
-        findViewById(R.id.settingBtn).setOnClickListener(v -> replaceFragment(new SettingFragment(),"setting"));
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
@@ -52,6 +47,15 @@ public class MainActivity extends AppCompatActivity {
             );
         }
         AlarmScheduler.addSchedule(this);
+
+        if (savedInstanceState == null) replaceFragment(new HomeFragment(), "home");
+
+        findViewById(R.id.homeBtn).setOnClickListener(v -> replaceFragment(new HomeFragment(), "home"));
+        findViewById(R.id.calendarBtn).setOnClickListener(v -> replaceFragment(new CalendarFragment(), "calendar"));
+        findViewById(R.id.analyzeBtn).setOnClickListener(v -> replaceFragment(new AnalyzeFragment(), "analyze"));
+        findViewById(R.id.addSubBtn).setOnClickListener(v -> replaceFragment(new AddSubFragment(), "addsub"));
+        findViewById(R.id.settingBtn).setOnClickListener(v -> replaceFragment(new SettingFragment(), "setting"));
+
     }
 
     // 화면을 교체하는 기능은 현재 Activity의 FragmentManager를 사용
@@ -95,7 +99,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // 월 이동 버튼의 활성화 상태와 색상을 함께 변경
-    public static void setMonthNextButtonEnabled(android.widget.ImageButton button, boolean enabled) {
+    public static void setMonthNextButtonEnabled(ImageButton button, boolean enabled) {
         button.setEnabled(enabled);
         button.setAlpha(enabled ? 1.0f : 0.45f);
         button.setImageTintList(ColorStateList.valueOf(enabled ? Color.DKGRAY : Color.LTGRAY));

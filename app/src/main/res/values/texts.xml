@@ -35,6 +35,9 @@
 
     <string name="cd_add">구독 추가</string>
     <string name="cd_alarm">결제일 알림</string>
+    <string name="subscription_alarm_on">%1$s 결제일 알림 켜짐</string>
+    <string name="subscription_alarm_off">%1$s 결제일 알림 꺼짐</string>
+    <string name="subscription_alarm_save_error">알림 설정을 저장하지 못했어요. 다시 시도해 주세요.</string>
     <string name="cd_prev">지난달 보기</string>
     <string name="cd_next">다음 달 보기</string>
     <string name="cd_close">닫기</string>
