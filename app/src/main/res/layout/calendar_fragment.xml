@@ -64,6 +64,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
+            android:textAppearance="@style/Text.Title"
             android:text="일" />
 
         <TextView
@@ -71,6 +72,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
+            android:textAppearance="@style/Text.Title"
             android:text="월" />
 
         <TextView
@@ -78,6 +80,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
+            android:textAppearance="@style/Text.Title"
             android:text="화" />
 
         <TextView
@@ -85,6 +88,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
+            android:textAppearance="@style/Text.Title"
             android:text="수" />
 
         <TextView
@@ -92,6 +96,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
+            android:textAppearance="@style/Text.Title"
             android:text="목" />
 
         <TextView
@@ -99,6 +104,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
+            android:textAppearance="@style/Text.Title"
             android:text="금" />
 
         <TextView
@@ -106,6 +112,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
+            android:textAppearance="@style/Text.Title"
             android:text="토" />
 
     </LinearLayout>
@@ -141,6 +148,7 @@
                 android:layout_weight="1"
                 android:text="11월 18일 (수)"
                 android:textSize="17sp"
+                android:textAppearance="@style/Text.Title"
                 android:textStyle="bold" />
 
 
@@ -175,6 +183,7 @@
         android:textSize="12sp"
         android:clickable="true"
         android:focusable="true"
+        android:textAppearance="@style/Text.Button"
         android:background="?attr/selectableItemBackground" />
 
 

@@ -48,7 +48,7 @@ public class AddSubFragment extends Fragment implements View.OnClickListener{
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
                 requireContext(),
                 R.array.subscribe_category,
-                android.R.layout.simple_spinner_item
+                R.layout.spinner_item
         );
 
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -59,7 +59,7 @@ public class AddSubFragment extends Fragment implements View.OnClickListener{
         adapter = ArrayAdapter.createFromResource(
                 requireContext(),
                 R.array.subscribe_cycle,
-                android.R.layout.simple_spinner_item
+                R.layout.spinner_item
         );
 
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
