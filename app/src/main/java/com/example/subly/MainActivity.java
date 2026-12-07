@@ -1,5 +1,8 @@
 package com.example.subly;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.graphics.Color;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
@@ -14,11 +17,9 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
-import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
-import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -34,6 +35,17 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+
+            requestPermissions(
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    1002
+            );
+        }
+        AlarmScheduler.addSchedule(this);
+
         if (savedInstanceState == null) replaceFragment(new HomeFragment(), "home");
 
         findViewById(R.id.homeBtn).setOnClickListener(v -> replaceFragment(new HomeFragment(), "home"));
@@ -41,6 +53,7 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.analyzeBtn).setOnClickListener(v -> replaceFragment(new AnalyzeFragment(), "analyze"));
         findViewById(R.id.addSubBtn).setOnClickListener(v -> replaceFragment(new AddSubFragment(), "addsub"));
         findViewById(R.id.settingBtn).setOnClickListener(v -> replaceFragment(new SettingFragment(), "setting"));
+
     }
 
     // 화면을 교체하는 기능은 현재 Activity의 FragmentManager를 사용
