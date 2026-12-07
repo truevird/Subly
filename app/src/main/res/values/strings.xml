@@ -16,6 +16,14 @@
     <string name="pending_invalid_date">오늘 이전 또는 오늘 날짜를 YYYY-MM-DD로 입력해 주세요.</string>
     <string name="pending_unavailable">이미 처리된 구독 후보예요.</string>
     <string name="pending_save_error">후보를 처리하지 못했어요. 다시 시도해 주세요.</string>
+    <string name="edit_subscription_title">구독 수정</string>
+    <string name="edit_subscription_confirm">확인</string>
+    <string name="edit_subscription_start_date">결제 시작일</string>
+    <string name="edit_subscription_select_start">날짜 선택</string>
+    <string name="edit_subscription_active">구독 활성화</string>
+    <string name="edit_subscription_invalid_start">유효한 날짜를 YYYY-MM-DD로 입력해 주세요.</string>
+    <string name="edit_subscription_missing">수정할 구독을 찾을 수 없어요.</string>
+    <string name="edit_subscription_save_error">구독 정보를 저장하지 못했어요. 다시 시도해 주세요.</string>
 
     <string-array name="subscribe_category">
         <item>OTT</item>

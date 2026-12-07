@@ -1,6 +1,8 @@
 package com.example.subly;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
 
 public class Subscription {
 
@@ -113,5 +115,21 @@ public class Subscription {
 
         public Integer getAlarmActive() {
                 return alarm_active;
+        }
+
+        static LocalDate firstBillingDateOnOrAfter(LocalDate start, LocalDate earliest, String cycle) {
+                if (!start.isBefore(earliest)) {
+                        return start;
+                }
+
+                if ("매년".equals(cycle)) {
+                        long years = earliest.getYear() - start.getYear();
+                        LocalDate date = start.plusYears(years);
+                        return date.isBefore(earliest) ? start.plusYears(years + 1) : date;
+                }
+
+                long months = ChronoUnit.MONTHS.between(YearMonth.from(start), YearMonth.from(earliest));
+                LocalDate date = start.plusMonths(months);
+                return date.isBefore(earliest) ? start.plusMonths(months + 1) : date;
         }
 }

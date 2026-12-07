@@ -8,8 +8,10 @@ import android.database.sqlite.SQLiteOpenHelper;
 import android.database.sqlite.SQLiteStatement;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class DBHelper extends SQLiteOpenHelper {
 
@@ -313,6 +315,65 @@ public class DBHelper extends SQLiteOpenHelper {
             }
         }
         return result;
+    }
+
+    public boolean updateSubscription(Subscription subscription) {
+        String[] idArgs = {String.valueOf(subscription.getId())};
+        ContentValues values = new ContentValues();
+        values.put("Name", subscription.getName());
+        values.put("Category", subscription.getCategory());
+        values.put("amount", subscription.getAmount());
+        values.put("payment_cycle", subscription.getPaymentCycle());
+        values.put("startPayment_day", subscription.getStartPaymentDay());
+        values.put("payment_method", subscription.getPaymentMethod());
+        values.put("memo", subscription.getMemo());
+        values.put("subscribe_active", subscription.getSubscribeActive());
+        values.put("alarm_active", subscription.getAlarmActive());
+
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            String[] columns = {"startPayment_day", "payment_cycle", "billing_day", "subscribe_active"};
+            try (Cursor cursor = db.query("Subscription", columns, "id = ?", idArgs,
+                    null, null, null)) {
+                if (!cursor.moveToFirst()) {
+                    return false;
+                }
+
+                LocalDate today = LocalDate.now();
+                boolean scheduleChanged =
+                        !Objects.equals(cursor.getString(0), subscription.getStartPaymentDay())
+                                || !Objects.equals(cursor.getString(1), subscription.getPaymentCycle());
+                boolean reactivated = cursor.getInt(3) != 1
+                        && Integer.valueOf(1).equals(subscription.getSubscribeActive());
+                if (scheduleChanged || (reactivated && isMissingOrOverdue(cursor.getString(2), today))) {
+                    LocalDate start = LocalDate.parse(subscription.getStartPaymentDay());
+                    LocalDate nextBilling = Subscription.firstBillingDateOnOrAfter(
+                            start, today, subscription.getPaymentCycle()
+                    );
+                    values.put("billing_day", nextBilling.toString());
+                }
+            }
+
+            boolean updated = db.update("Subscription", values, "id = ?", idArgs) == 1;
+            if (updated) {
+                db.setTransactionSuccessful();
+            }
+            return updated;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private boolean isMissingOrOverdue(String billingDay, LocalDate today) {
+        if (billingDay == null) {
+            return true;
+        }
+        try {
+            return LocalDate.parse(billingDay).isBefore(today);
+        } catch (DateTimeParseException e) {
+            return true;
+        }
     }
 
     public void updateExpiredSubscription(String today){

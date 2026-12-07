@@ -1,0 +1,43 @@
+package com.example.subly;
+
+import org.junit.Test;
+
+import java.time.LocalDate;
+
+import static org.junit.Assert.assertEquals;
+
+public class SubscriptionBillingDateTest {
+    @Test
+    public void monthlyScheduleClampsFebruaryAndReturnsToTheOriginalDay() {
+        LocalDate start = LocalDate.of(2026, 1, 31);
+
+        assertEquals(LocalDate.of(2026, 2, 28), Subscription.firstBillingDateOnOrAfter(
+                start, LocalDate.of(2026, 2, 28), "매월"
+        ));
+        assertEquals(LocalDate.of(2026, 3, 31), Subscription.firstBillingDateOnOrAfter(
+                start, LocalDate.of(2026, 3, 1), "매월"
+        ));
+    }
+
+    @Test
+    public void yearlyScheduleKeepsTheLeapDayAnchor() {
+        LocalDate start = LocalDate.of(2024, 2, 29);
+
+        assertEquals(LocalDate.of(2025, 2, 28), Subscription.firstBillingDateOnOrAfter(
+                start, LocalDate.of(2025, 2, 1), "매년"
+        ));
+        assertEquals(LocalDate.of(2028, 2, 29), Subscription.firstBillingDateOnOrAfter(
+                start, LocalDate.of(2028, 2, 28), "매년"
+        ));
+    }
+
+    @Test
+    public void futureStartIsTheFirstPaymentAndTodayIsEligible() {
+        LocalDate start = LocalDate.of(2026, 12, 31);
+
+        assertEquals(start, Subscription.firstBillingDateOnOrAfter(
+                start, LocalDate.of(2026, 12, 7), "매월"
+        ));
+        assertEquals(start, Subscription.firstBillingDateOnOrAfter(start, start, "매년"));
+    }
+}

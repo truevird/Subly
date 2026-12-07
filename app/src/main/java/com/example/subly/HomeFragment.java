@@ -34,8 +34,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.text.NumberFormat;
 import java.time.DateTimeException;
 import java.time.LocalDate;
-import java.time.YearMonth;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Locale;
 
@@ -69,6 +67,7 @@ public class HomeFragment extends Fragment {
     ImageView arrow3;//검은색 상자의 화살표
     Dialog detailDialog;//커스텀 대화상자
     private AlertDialog pendingDialog;
+    private AlertDialog editDialog;
 
     Subscription nearestSubscription;//가장 결제일이 가까운 구독
     NumberFormat nf = NumberFormat.getNumberInstance(Locale.KOREA);
@@ -238,7 +237,9 @@ public class HomeFragment extends Fragment {
     }
 
     private void showNextPendingSubscription() {
-        if (pendingDialog != null && pendingDialog.isShowing()) {
+        if ((pendingDialog != null && pendingDialog.isShowing())
+                || (editDialog != null && editDialog.isShowing())
+                || detailDialog.isShowing()) {
             return;
         }
         PendingSubscription candidate = dbHelper.getNextPendingSubscription();
@@ -332,25 +333,12 @@ public class HomeFragment extends Fragment {
 
         String category = categoryInput.getSelectedItem().toString();
         String cycle = selectedCycle.getText().toString();
-        LocalDate nextBilling = nextBillingAfterPayment(paidDate, today, cycle);
+        LocalDate earliest = paidDate.isBefore(today) ? today : paidDate.plusDays(1);
+        LocalDate nextBilling = Subscription.firstBillingDateOnOrAfter(paidDate, earliest, cycle);
         return new Subscription(
                 null, name, category, amount, cycle, nextBilling.toString(),
                 paidDate.toString(), "", "", 1, 1
         );
-    }
-
-    private LocalDate nextBillingAfterPayment(LocalDate paidDate, LocalDate today, String cycle) {
-        if ("매년".equals(cycle)) {
-            long years = Math.max(1, today.getYear() - paidDate.getYear());
-            LocalDate date = paidDate.plusYears(years);
-            return date.isBefore(today) ? paidDate.plusYears(years + 1) : date;
-        }
-
-        long months = Math.max(1, ChronoUnit.MONTHS.between(
-                YearMonth.from(paidDate), YearMonth.from(today)
-        ));
-        LocalDate date = paidDate.plusMonths(months);
-        return date.isBefore(today) ? paidDate.plusMonths(months + 1) : date;
     }
 
     private void finishPendingSubscription(long id, @Nullable Subscription subscription) {
@@ -378,8 +366,41 @@ public class HomeFragment extends Fragment {
             pendingDialog.dismiss();
             pendingDialog = null;
         }
+        if (editDialog != null) {
+            editDialog.dismiss();
+            editDialog = null;
+        }
+        detailDialog.dismiss();
         dbHelper.close();
         super.onDestroyView();
+    }
+
+    private void showEditSubscriptionDialog(Subscription item) {
+        detailDialog.dismiss();
+        editDialog = SubscriptionEditDialog.show(
+                getLayoutInflater(), item, this::saveEditedSubscription,
+                () -> {
+                    if (isResumed()) {
+                        showDetailDialog(item);
+                    }
+                },
+                () -> editDialog = null
+        );
+    }
+
+    private boolean saveEditedSubscription(Subscription updated) {
+        try {
+            if (!dbHelper.updateSubscription(updated)) {
+                Toast.makeText(requireContext(), R.string.edit_subscription_missing, Toast.LENGTH_SHORT).show();
+                return false;
+            }
+        } catch (SQLiteException e) {
+            Toast.makeText(requireContext(), R.string.edit_subscription_save_error, Toast.LENGTH_SHORT).show();
+            return false;
+        }
+
+        refreshSubscriptions();
+        return true;
     }
 
     private void showDetailDialog(Subscription item) {//대화상자 보여주는 함수
@@ -403,7 +424,7 @@ public class HomeFragment extends Fragment {
         });
 
         detailDialog.findViewById(R.id.cd_close).setOnClickListener(v1 -> detailDialog.dismiss());
-        detailDialog.findViewById(R.id.cd_change).setOnClickListener(v1 -> detailDialog.dismiss());
+        detailDialog.findViewById(R.id.cd_change).setOnClickListener(v1 -> showEditSubscriptionDialog(item));
 
         detailDialog.show();
     }
