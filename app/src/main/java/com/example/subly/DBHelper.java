@@ -14,7 +14,8 @@ import java.util.List;
 public class DBHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "subly.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
+    private static final String PENDING_SUBSCRIPTIONS = "PendingSubscription";
 
     public DBHelper(Context context){
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -88,11 +89,70 @@ public class DBHelper extends SQLiteOpenHelper {
                         "VALUES (3, '2026-10-10', 5800);"
         );
 
+        createPendingSubscriptionTable(sqLiteDatabase);
     }
 
     @Override
-    public void onUpgrade(SQLiteDatabase sqLiteDatabase, int i, int i1) {
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        if (oldVersion < 2) {
+            createPendingSubscriptionTable(db);
+        }
+    }
 
+    private void createPendingSubscriptionTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE " + PENDING_SUBSCRIPTIONS + " ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "service_name TEXT NOT NULL, "
+                + "amount INTEGER NOT NULL CHECK (amount >= 0), "
+                + "paid_date TEXT, "
+                + "received_at INTEGER NOT NULL)");
+    }
+
+    public void insertPendingSubscription(
+            String serviceName, long amount, LocalDate paidDate, long receivedAt
+    ) {
+        ContentValues values = new ContentValues();
+        values.put("service_name", serviceName);
+        values.put("amount", amount);
+        values.put("paid_date", paidDate == null ? null : paidDate.toString());
+        values.put("received_at", receivedAt);
+        getWritableDatabase().insertOrThrow(PENDING_SUBSCRIPTIONS, null, values);
+    }
+
+    PendingSubscription getNextPendingSubscription() {
+        String[] columns = {"id", "service_name", "amount", "paid_date"};
+        try (Cursor cursor = getReadableDatabase().query(
+                PENDING_SUBSCRIPTIONS, columns, null, null, null, null,
+                "received_at ASC, id ASC", "1"
+        )) {
+            if (!cursor.moveToFirst()) {
+                return null;
+            }
+            return new PendingSubscription(
+                    cursor.getLong(0), cursor.getString(1), cursor.getLong(2), cursor.getString(3)
+            );
+        }
+    }
+
+    public boolean deletePendingSubscription(long id) {
+        return getWritableDatabase().delete(
+                PENDING_SUBSCRIPTIONS, "id = ?", new String[]{String.valueOf(id)}
+        ) == 1;
+    }
+
+    public boolean confirmPendingSubscription(long id, Subscription subscription) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            // 후보가 남아 있을 때만 저장하고, 저장에 실패하면 삭제도 되돌린다.
+            if (!deletePendingSubscription(id) || !insertSubscription(subscription)) {
+                return false;
+            }
+            db.setTransactionSuccessful();
+            return true;
+        } finally {
+            db.endTransaction();
+        }
     }
     
     public List<Subscription> getAllSubscriptions() {
