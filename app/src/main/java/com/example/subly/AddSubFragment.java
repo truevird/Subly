@@ -1,5 +1,6 @@
 package com.example.subly;
 
+import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,6 +16,9 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+
+import java.util.Calendar;
+import java.util.Locale;
 
 public class AddSubFragment extends Fragment implements View.OnClickListener{
 
@@ -60,8 +64,13 @@ public class AddSubFragment extends Fragment implements View.OnClickListener{
 
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         cycle_spinner.setAdapter(adapter);
+        EditText dateText = view.findViewById(R.id.AddSub_subscribePaymentStartDay);
+        dateText.setFocusable(false);
+        dateText.setClickable(true);
+        dateText.setOnClickListener(this);
 
         view.findViewById(R.id.AddSub_Button).setOnClickListener(this);
+        view.findViewById(R.id.datepick).setOnClickListener(this);
     }
 
     @Override
@@ -91,6 +100,20 @@ public class AddSubFragment extends Fragment implements View.OnClickListener{
             }else{
                 Toast.makeText(requireContext().getApplicationContext(),"생성 실패", Toast.LENGTH_SHORT).show();
             }
+        }
+
+
+        if(view.getId()==R.id.datepick||view.getId()==R.id.AddSub_subscribePaymentStartDay){
+            Calendar calendar = Calendar.getInstance();
+            EditText dateText = view.findViewById(R.id.AddSub_subscribePaymentStartDay);
+            int cyear = calendar.get(Calendar.YEAR);
+            int cmonth = calendar.get(Calendar.MONTH);
+            int cdayOfMonth = calendar.get(Calendar.DAY_OF_MONTH);
+            DatePickerDialog datePickerDialog = new DatePickerDialog(requireContext(), (view1, year, month, dayOfMonth) -> {
+                dateText.setText(String.format(Locale.KOREA, "%04d-%02d-%02d",year,month+1,dayOfMonth));
+            },cyear,cmonth,cdayOfMonth);
+            datePickerDialog.show();
+
         }
     }
 }

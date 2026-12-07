@@ -1,6 +1,5 @@
 package com.example.subly;
 
-import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,140 +11,99 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.text.NumberFormat;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapter1.ViewHolder>{
-    private final Context context;
-    private final List<Subscription> mData = new ArrayList<>();
-    private ItemClickListener mClickListener;
+public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapter1.ViewHolder> {
+
+    private final List<Subscription> mdata = new ArrayList<>();
+    private ItemClickListener clickListener;
     NumberFormat nf = NumberFormat.getNumberInstance(Locale.KOREA);
-    public RecyclerviewAdapter1(Context context, List<Subscription> data){
-        this.context = context;
-        updateData(data);
-        sortByDday();
+    public RecyclerviewAdapter1(List<Subscription> subscriptions) {
+        updateData(subscriptions);
     }
 
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        LayoutInflater mInflator = LayoutInflater.from(context);
-        View view = mInflator.inflate(R.layout.item1, parent,false);
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item1, parent, false);
         return new ViewHolder(view);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        Subscription item = mData.get(position);
+        Subscription item = mdata.get(position);
+        holder.avatar.setText(item.getName().substring(0, 1).toUpperCase(Locale.KOREA));
         holder.name.setText(item.getName());
-        holder.upcoming.setText(calculateNextBillingDate(item));
-        holder.amount.setText(nf.format(item.getAmount())+"원");
-        holder.dday.setText(String.valueOf(calculateDday(item)));
-        holder.itemView.setOnClickListener(v -> {
-            int pos = holder.getBindingAdapterPosition();
-            if (pos != RecyclerView.NO_POSITION && mClickListener != null) {
-                mClickListener.onItemClick(v, mData.get(pos));
-            }
-        });
+        LocalDate billingday = LocalDate.parse(item.getBillingDay());
+        holder.upcoming.setText(billingday.getYear() + "년 " + billingday.getMonthValue() + "월 " + billingday.getDayOfMonth() + "일");
+        holder.amount.setText(nf.format(item.getAmount()) + "원");
+        holder.dday.setText(MainActivity.getDday(LocalDate.parse(item.getBillingDay())));
     }
 
     @Override
     public int getItemCount() {
-        return mData.size();
+        return mdata.size();
     }
-    void setmClickListener(ItemClickListener itemClickListener){
-        mClickListener = itemClickListener;
+
+    public void setmClickListener(ItemClickListener listener) {
+        clickListener = listener;
     }
-    public interface ItemClickListener {
+    public interface ItemClickListener {//인터페이스로 자체 클릭리스너 구현하여 객체전달
         void onItemClick(View view, Subscription item);
     }
 
-    private void sortByDday() {
+    // 결제 예정일이 빠른 순으로 정렬
+    public void updateData(List<Subscription> subscriptions) {
+        mdata.clear();
+        if (subscriptions != null) mdata.addAll(subscriptions);
 
-        Collections.sort(mData, (item1, item2) -> {
-            LocalDate date1 = LocalDate.parse(item1.getBillingDay());
-            LocalDate date2 = LocalDate.parse(item2.getBillingDay());
-
-            return date1.compareTo(date2);
-        });
+        mdata.sort((item1, item2) -> LocalDate.parse(item1.getBillingDay()).compareTo(LocalDate.parse(item2.getBillingDay())));
+        notifyDataSetChanged();
     }
 
-    public class ViewHolder extends RecyclerView.ViewHolder{
+    // 가장 가까운 결제 예정 구독을 반환
+    public Subscription getFirstItem() {
+        if(mdata.isEmpty()) return null;
+        else return mdata.get(0);
+    }
+
+
+    class ViewHolder extends RecyclerView.ViewHolder {
         TextView name;
         TextView upcoming;
         TextView amount;
         TextView dday;
+        ImageView alarm;
+        TextView avatar;
 
-
-        ImageView alarm1;
-        public ViewHolder(View itemView){
+        ViewHolder(@NonNull View itemView) {
             super(itemView);
             name = itemView.findViewById(R.id.name1);
+            avatar = itemView.findViewById(R.id.avatar1);
             upcoming = itemView.findViewById(R.id.upcoming_pay);
             amount = itemView.findViewById(R.id.amount1);
             dday = itemView.findViewById(R.id.dday1);
+            alarm = itemView.findViewById(R.id.alarm1);
+
             itemView.setOnClickListener(v -> {
                 int position = getBindingAdapterPosition();
-                if (mClickListener != null && position != RecyclerView.NO_POSITION) {
-                    mClickListener.onItemClick(v,mData.get(position));
+                if (clickListener != null && position != RecyclerView.NO_POSITION) {
+                    clickListener.onItemClick(v, mdata.get(position));
                 }
             });
-            final boolean alarmtg [] = {true};
-            alarm1 = itemView.findViewById(R.id.alarm1);
-            alarm1.setOnClickListener(v -> {
-                if(alarmtg[0]){
-                    alarm1.setImageResource(android.R.drawable.arrow_down_float);
-                    alarmtg[0] = false;
-                }
-                else{
-                    alarm1.setImageResource(android.R.drawable.arrow_up_float);
-                    alarmtg[0] = true;
+
+            final boolean[] alarmState = {true};
+            alarm.setOnClickListener(v -> {//알람버튼 클릭시 상태토글
+                if (alarmState[0]) {
+                    alarm.setImageResource(android.R.drawable.arrow_down_float);
+                    alarmState[0] = false;
+                } else {
+                    alarm.setImageResource(android.R.drawable.arrow_up_float);
+                    alarmState[0] = true;
                 }
             });
         }
     }
-
-    public void updateData(List<Subscription> newData){
-        mData.clear();
-        mData.addAll(newData);
-        sortByDday();
-        notifyDataSetChanged();
-    }
-
-    public String calculateNextBillingDate(Subscription item) {
-
-        LocalDate date = LocalDate.parse(item.getBillingDay());
-
-        return date.getYear() + "년 " + date.getMonthValue() + "월 " + date.getDayOfMonth() + "일";
-    }
-    public String calculateDday(Subscription item) {
-
-        LocalDate date = LocalDate.parse(item.getBillingDay());
-        LocalDate today = LocalDate.now();
-
-        long diffDays = ChronoUnit.DAYS.between(today, date);
-
-        if (diffDays == 0) {
-            return "D-Day";
-        }
-
-        return "D-" + diffDays;
-    }
-    public Subscription getFirstItem() {
-
-        if (mData.isEmpty()) {
-            return null;
-        }
-
-        return mData.get(0);
-    }
-
-
-
 }
-

@@ -5,7 +5,7 @@
     android:background="#E7E7E7"
     android:padding="20dp"
     >
-    
+
     <LinearLayout
         android:orientation="vertical"
         android:layout_width="match_parent"
@@ -17,20 +17,20 @@
             android:text="구독 등록"
             android:textSize="30dp"
             android:textStyle="bold"
-        />
+            />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="서비스 이름"
             android:padding="5dp"
-        />
+            />
         <EditText
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:padding="10dp"
             android:id="@+id/AddSub_subscribeName"
-        />
+            />
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -50,19 +50,19 @@
             android:layout_height="wrap_content"
             android:text="카테고리"
             android:padding="5dp"
-        />
+            />
         <Spinner
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:padding="10dp"
             android:id="@+id/spinner_subscribeCategory"
-        />
+            />
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="결제 주기"
             android:padding="5dp"
-        />
+            />
         <Spinner
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -75,14 +75,27 @@
             android:digits="0123456789-"
             android:padding="5dp"
             />
-        <EditText
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="10dp"
-            android:hint="2026-11-11"
-            android:inputType="date"
-            android:id="@+id/AddSub_subscribePaymentStartDay"
-            />
+            android:orientation="horizontal">
+            <EditText
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="10dp"
+                android:hint="2026-11-11"
+                android:inputType="date"
+                android:id="@+id/AddSub_subscribePaymentStartDay"
+                android:layout_weight="1"
+                />
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="40dp"
+                android:id="@+id/datepick"
+                android:src="@drawable/calendar"></ImageView>
+
+
+        </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"
@@ -136,6 +149,6 @@
             android:layout_height="wrap_content"
             android:text="구독 등록"
             android:id="@+id/AddSub_Button"
-        />
+            />
     </LinearLayout>
 </FrameLayout>
