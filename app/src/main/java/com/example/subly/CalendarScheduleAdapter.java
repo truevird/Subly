@@ -2,7 +2,6 @@ package com.example.subly;
 
 import static com.example.subly.MainActivity.isActiveSubscription;
 
-import android.graphics.Color;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,6 +9,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.text.NumberFormat;
@@ -98,12 +98,13 @@ public class CalendarScheduleAdapter extends RecyclerView.Adapter<CalendarSchedu
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         if (viewType == TYPE_EMPTY) {
             TextView emptyView = new TextView(parent.getContext());
-            int height = (int) (70 * parent.getResources().getDisplayMetrics().density + 0.5f);
+            int height = (int) (72 * parent.getResources().getDisplayMetrics().density + 0.5f);
             RecyclerView.LayoutParams params = new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height);
             emptyView.setLayoutParams(params);
             emptyView.setGravity(Gravity.CENTER);
-            emptyView.setText("선택한 날짜에 결제 내역이 없습니다.");
-            emptyView.setTextColor(Color.parseColor("#888888"));
+            emptyView.setBackgroundResource(R.drawable.card);
+            emptyView.setText(R.string.cal_empty);
+            emptyView.setTextColor(ContextCompat.getColor(parent.getContext(), R.color.slate));
             emptyView.setTextSize(14);
             return new ViewHolder(emptyView, true);
         }
@@ -131,7 +132,8 @@ public class CalendarScheduleAdapter extends RecyclerView.Adapter<CalendarSchedu
             amount = subscription.getAmount();
             item = subscription;
 
-            holder.amount.setTextColor(Color.parseColor("#2F80ED"));
+            holder.status.setText(R.string.plan);
+            holder.status.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.violet_deep));
 
         } else {
 
@@ -144,7 +146,8 @@ public class CalendarScheduleAdapter extends RecyclerView.Adapter<CalendarSchedu
             amount = history.getPaidAmount();
             item = history;
 
-            holder.amount.setTextColor(Color.parseColor("#20A56B"));
+            holder.status.setText(R.string.done);
+            holder.status.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.slate));
         }
 
         // 구독 이름 표시
@@ -178,12 +181,14 @@ public class CalendarScheduleAdapter extends RecyclerView.Adapter<CalendarSchedu
         TextView avatar;
         TextView name;
         TextView amount;
+        TextView status;
         public ViewHolder(@NonNull View itemView, boolean isEmpty) {
             super(itemView);
             if (!isEmpty) {
                 avatar = itemView.findViewById(R.id.avatar3);
                 name = itemView.findViewById(R.id.name3);
                 amount = itemView.findViewById(R.id.amount3);
+                status = itemView.findViewById(R.id.status3);
             }
         }
     }
