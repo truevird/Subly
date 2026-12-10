@@ -3,6 +3,7 @@ package com.example.subly;
 import static com.example.subly.MainActivity.getYearlyAmount;
 import static com.example.subly.MainActivity.getDday;
 import static com.example.subly.MainActivity.isActiveSubscription;
+import android.app.DatePickerDialog;
 import android.app.Dialog;
 import android.database.sqlite.SQLiteException;
 import android.os.Bundle;
@@ -10,7 +11,6 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -18,23 +18,23 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 
 import java.text.NumberFormat;
 import java.time.DateTimeException;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 
@@ -67,7 +67,8 @@ public class HomeFragment extends Fragment {
     ImageView arrow2;//보라색 상자의 화살표
     ImageView arrow3;//검은색 상자의 화살표
     Dialog detailDialog;//커스텀 대화상자
-    private AlertDialog pendingDialog;
+    private Dialog pendingDialog;
+    private LocalDate pendingPaidDate;
     private Dialog editDialog;
 
     Subscription nearestSubscription;//가장 결제일이 가까운 구독
@@ -249,53 +250,101 @@ public class HomeFragment extends Fragment {
             return;
         }
 
-        View content = getLayoutInflater().inflate(R.layout.dialog_pending_subscription, null);
+        Dialog dialog = new Dialog(requireContext());
+        View content = LayoutInflater.from(dialog.getContext()).inflate(R.layout.dialog_pending, null);
+        dialog.setContentView(content, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         EditText nameInput = content.findViewById(R.id.pending_service_name);
         EditText amountInput = content.findViewById(R.id.pending_amount);
-        EditText dateInput = content.findViewById(R.id.pending_paid_date);
-        Spinner categoryInput = content.findViewById(R.id.pending_category);
+        ChipGroup categoryInput = content.findViewById(R.id.pending_category);
         RadioGroup cycleInput = content.findViewById(R.id.pending_cycle);
+        View summary = content.findViewById(R.id.pending_summary);
+        View fields = content.findViewById(R.id.pending_fields);
         nameInput.setText(candidate.serviceName);
         amountInput.setText(Long.toString(candidate.amount));
-        dateInput.setText(candidate.paidDate);
 
-        ArrayAdapter<CharSequence> categories = ArrayAdapter.createFromResource(
-                requireContext(), R.array.subscribe_category, android.R.layout.simple_spinner_item
-        );
-        categories.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        categoryInput.setAdapter(categories);
-        categoryInput.setSelection(categories.getPosition("기타"));
+        String name = candidate.serviceName == null ? "" : candidate.serviceName;
+        ((TextView) content.findViewById(R.id.pending_avatar)).setText(name.isEmpty() ? "?" : name.substring(0, 1));
+        ((TextView) content.findViewById(R.id.pending_name_text)).setText(name);
+        ((TextView) content.findViewById(R.id.pending_amount_text)).setText(nf.format(candidate.amount) + "원");
 
-        for (String cycle : getResources().getStringArray(R.array.subscribe_cycle)) {
-            RadioButton option = new RadioButton(requireContext());
-            option.setId(View.generateViewId());
-            option.setText(cycle);
-            cycleInput.addView(option);
+        pendingPaidDate = parsePaidDate(candidate.paidDate);
+        showPendingDate(content);
+        cycleInput.setOnCheckedChangeListener((group, checkedId) -> showPendingDate(content));
+
+        Runnable expand = () -> {
+            summary.setVisibility(View.GONE);
+            fields.setVisibility(View.VISIBLE);
+        };
+        content.findViewById(R.id.pending_fix).setOnClickListener(v -> {
+            expand.run();
+            nameInput.requestFocus();
+        });
+        if (name.isEmpty() || pendingPaidDate == null) {
+            expand.run();
         }
 
-        pendingDialog = new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.pending_subscription_title)
-                .setView(content)
-                .setNegativeButton(R.string.pending_subscription_cancel, null)
-                .setPositiveButton(R.string.add, null)
-                .show();
-        pendingDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(
+        content.findViewById(R.id.pending_date_row).setOnClickListener(v -> {
+            LocalDate initial = pendingPaidDate != null ? pendingPaidDate : LocalDate.now();
+            DatePickerDialog picker = new DatePickerDialog(requireContext(), (view, year, month, day) -> {
+                pendingPaidDate = LocalDate.of(year, month + 1, day);
+                showPendingDate(content);
+            }, initial.getYear(), initial.getMonthValue() - 1, initial.getDayOfMonth());
+            picker.getDatePicker().setMaxDate(System.currentTimeMillis());
+            picker.show();
+        });
+
+        content.findViewById(R.id.pending_close).setOnClickListener(v -> dialog.dismiss());
+        content.findViewById(R.id.pending_skip).setOnClickListener(
                 v -> finishPendingSubscription(candidate.id, null)
         );
-        pendingDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            Subscription subscription = readPendingForm(
-                    nameInput, amountInput, dateInput, categoryInput, cycleInput
-            );
+        content.findViewById(R.id.pending_add).setOnClickListener(v -> {
+            Subscription subscription = readPendingForm(nameInput, amountInput, categoryInput, cycleInput);
             if (subscription != null) {
                 finishPendingSubscription(candidate.id, subscription);
+            } else {
+                expand.run();
             }
         });
+        pendingDialog = dialog;
+        dialog.show();
+    }
+
+    private void showPendingDate(View content) {
+        TextView summaryDate = content.findViewById(R.id.pending_date_text);
+        TextView dateInput = content.findViewById(R.id.pending_paid_date);
+        TextView hint = content.findViewById(R.id.pending_hint);
+        if (pendingPaidDate == null) {
+            summaryDate.setText(R.string.pend_pick);
+            dateInput.setText(null);
+            hint.setText(R.string.pend_hint);
+            return;
+        }
+        summaryDate.setText(getString(R.string.pend_paid,
+                pendingPaidDate.format(DateTimeFormatter.ofPattern("M월 d일 (E)", Locale.KOREAN))));
+        dateInput.setText(pendingPaidDate.format(DateTimeFormatter.ofPattern("yyyy년 M월 d일 (E)", Locale.KOREAN)));
+        boolean yearly = ((RadioGroup) content.findViewById(R.id.pending_cycle)).getCheckedRadioButtonId() == R.id.pending_year;
+        hint.setText(yearly
+                ? getString(R.string.add_year, pendingPaidDate.getMonthValue(), pendingPaidDate.getDayOfMonth())
+                : getString(R.string.add_month, pendingPaidDate.getDayOfMonth()));
+    }
+
+    @Nullable
+    private static LocalDate parsePaidDate(@Nullable String text) {
+        if (text == null) {
+            return null;
+        }
+        try {
+            LocalDate date = LocalDate.parse(text.trim());
+            return date.isAfter(LocalDate.now()) ? null : date;
+        } catch (DateTimeException e) {
+            return null;
+        }
     }
 
     @Nullable
     private Subscription readPendingForm(
-            EditText nameInput, EditText amountInput, EditText dateInput,
-            Spinner categoryInput, RadioGroup cycleInput
+            EditText nameInput, EditText amountInput, ChipGroup categoryInput, RadioGroup cycleInput
     ) {
         String name = nameInput.getText().toString().trim();
         if (name.isEmpty()) {
@@ -315,15 +364,9 @@ public class HomeFragment extends Fragment {
         }
 
         LocalDate today = LocalDate.now();
-        LocalDate paidDate;
-        try {
-            paidDate = LocalDate.parse(dateInput.getText().toString().trim());
-        } catch (DateTimeException e) {
-            dateInput.setError(getString(R.string.pending_invalid_date));
-            return null;
-        }
-        if (paidDate.isAfter(today) || paidDate.getYear() < 1) {
-            dateInput.setError(getString(R.string.pending_invalid_date));
+        LocalDate paidDate = pendingPaidDate;
+        if (paidDate == null || paidDate.isAfter(today)) {
+            Toast.makeText(requireContext(), R.string.pend_pick, Toast.LENGTH_SHORT).show();
             return null;
         }
 
@@ -333,7 +376,8 @@ public class HomeFragment extends Fragment {
             return null;
         }
 
-        String category = categoryInput.getSelectedItem().toString();
+        Chip selectedCategory = categoryInput.findViewById(categoryInput.getCheckedChipId());
+        String category = selectedCategory != null ? selectedCategory.getText().toString() : "기타";
         String cycle = selectedCycle.getText().toString();
         LocalDate earliest = paidDate.isBefore(today) ? today : paidDate.plusDays(1);
         LocalDate nextBilling = Subscription.firstBillingDateOnOrAfter(paidDate, earliest, cycle);
