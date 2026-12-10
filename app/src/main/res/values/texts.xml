@@ -50,4 +50,11 @@
     <string name="no_memo">메모 없음</string>
     <string name="del">삭제</string>
     <string name="edit">수정</string>
+
+    <string name="plan">결제 예정</string>
+    <string name="cal_left">%1$d월 남은 결제</string>
+    <string name="cal_plan_count">결제 예정 %1$d건</string>
+    <string name="cal_done_count">결제 완료 %1$d건</string>
+    <string name="cal_empty">이날은 결제가 없어요</string>
+    <string name="cal_sync">기기 캘린더에 결제일 넣기</string>
 </resources>

@@ -564,6 +564,35 @@
         <item name="android:importantForAccessibility">no</item>
     </style>
 
+    <style name="Dot.Small">
+        <item name="android:layout_width">6dp</item>
+        <item name="android:layout_height">6dp</item>
+        <item name="android:layout_marginEnd">6dp</item>
+    </style>
+
+    <style name="Week" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAppearance">@style/Text.Small</item>
+    </style>
+
+    <style name="Text.Day">
+        <item name="android:textColor">@color/day_text</item>
+        <item name="android:fontFamily">@font/medium</item>
+        <item name="fontFamily">@font/medium</item>
+    </style>
+
+    <style name="Btn.Sync" parent="Btn.More">
+        <item name="android:textColor">@color/ink</item>
+        <item name="icon">@drawable/ic_calendar</item>
+        <item name="iconTint">@color/ink</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconPadding">6dp</item>
+        <item name="iconGravity">textStart</item>
+    </style>
+
     <style name="Legend" parent="">
         <item name="android:layout_height">32dp</item>
     </style>
