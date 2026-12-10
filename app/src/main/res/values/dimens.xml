@@ -29,4 +29,5 @@
     <dimen name="tab_h">30dp</dimen>
     <dimen name="tab_icon">22dp</dimen>
     <dimen name="donut">112dp</dimen>
+    <dimen name="edit_h">300dp</dimen>
 </resources>

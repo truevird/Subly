@@ -51,6 +51,7 @@
     <string name="add_active_sub">끄면 결제 예정과 합계에서 빠져요</string>
     <string name="add_alarm_sub">결제 7일 전과 하루 전에 알려 드려요</string>
     <string name="add_save">구독 등록</string>
+    <string name="save">저장</string>
 
     <string name="cd_add">구독 추가</string>
     <string name="cd_alarm">결제일 알림</string>

@@ -68,7 +68,7 @@ public class HomeFragment extends Fragment {
     ImageView arrow3;//검은색 상자의 화살표
     Dialog detailDialog;//커스텀 대화상자
     private AlertDialog pendingDialog;
-    private AlertDialog editDialog;
+    private Dialog editDialog;
 
     Subscription nearestSubscription;//가장 결제일이 가까운 구독
     NumberFormat nf = NumberFormat.getNumberInstance(Locale.KOREA);
