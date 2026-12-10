@@ -53,6 +53,17 @@
     <string name="add_save">구독 등록</string>
     <string name="save">저장</string>
 
+    <string name="pend_title">구독으로 추가할까요?</string>
+    <string name="pend_from">결제 문자에서 찾았어요</string>
+    <string name="pend_from_time">%1$s 받은 결제 문자에서 찾았어요</string>
+    <string name="pend_fix">내용이 다르면 고치기</string>
+    <string name="pend_name">이름</string>
+    <string name="pend_amount">금액</string>
+    <string name="pend_paid">%1$s 결제</string>
+    <string name="pend_pick">결제일을 골라 주세요</string>
+    <string name="pend_hint">결제일을 기준으로 다음 결제일을 계산해요</string>
+    <string name="pend_skip">추가 안 함</string>
+
     <string name="cd_add">구독 추가</string>
     <string name="cd_alarm">결제일 알림</string>
     <string name="subscription_alarm_on">%1$s 결제일 알림 켜짐</string>
