@@ -613,4 +613,59 @@
         <item name="tint">@color/ink</item>
     </style>
 
+    <style name="Field" parent="">
+        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:background">@drawable/field</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textAppearance">@style/Text.Title</item>
+        <item name="android:textColorHint">@color/slate</item>
+    </style>
+
+    <style name="Field.Line">
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
+        <item name="android:background">@drawable/line_field</item>
+        <item name="android:textAppearance">@style/Text.Logo</item>
+    </style>
+
+    <style name="Pick" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textAppearance">@style/Text.Button</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="chipBackgroundColor">@color/chip_bg</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipMinHeight">44dp</item>
+        <item name="chipStartPadding">8dp</item>
+        <item name="chipEndPadding">8dp</item>
+        <item name="textStartPadding">8dp</item>
+        <item name="textEndPadding">8dp</item>
+        <item name="chipIconSize">18dp</item>
+        <item name="checkedIcon">@drawable/ic_check</item>
+        <item name="checkedIconTint">@color/white</item>
+        <item name="rippleColor">@color/ripple</item>
+        <item name="shapeAppearance">@style/Round</item>
+    </style>
+
+    <style name="Seg" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:button">@null</item>
+        <item name="buttonCompat">@null</item>
+        <item name="android:background">@drawable/seg</item>
+        <item name="android:textAppearance">@style/Text.Button</item>
+        <item name="android:textColor">@color/chip_text</item>
+    </style>
+
+    <style name="Toggle" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="trackTint">@color/switch_track</item>
+        <item name="trackDecorationTint">@android:color/transparent</item>
+        <item name="thumbTint">@color/white</item>
+    </style>
+
 </resources>

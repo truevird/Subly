@@ -5,18 +5,23 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.EditText;
-import android.widget.Spinner;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Calendar;
 import java.util.Locale;
 
@@ -24,6 +29,7 @@ public class AddSubFragment extends Fragment implements View.OnClickListener{
 
     Subscription subscription;
     DBHelper dbHelper;
+    String startDay = "";
 
     public AddSubFragment(){
 
@@ -42,32 +48,7 @@ public class AddSubFragment extends Fragment implements View.OnClickListener{
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        Spinner category_spinner = view.findViewById(R.id.spinner_subscribeCategory);
-
-        // Fragment는 Context가 아니므로 requireContext로 Fragment를 불러온 Activity의 Context를 가져와야 함.
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
-                requireContext(),
-                R.array.subscribe_category,
-                R.layout.spinner_item
-        );
-
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        category_spinner.setAdapter(adapter);
-
-        Spinner cycle_spinner = view.findViewById(R.id.spinner_subscribePayCycle);
-
-        adapter = ArrayAdapter.createFromResource(
-                requireContext(),
-                R.array.subscribe_cycle,
-                R.layout.spinner_item
-        );
-
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        cycle_spinner.setAdapter(adapter);
-        EditText dateText = view.findViewById(R.id.AddSub_subscribePaymentStartDay);
-        dateText.setFocusable(false);
-        dateText.setClickable(true);
-        dateText.setOnClickListener(this);
+        ((RadioGroup) view.findViewById(R.id.cycleGroup)).setOnCheckedChangeListener((group, checkedId) -> showStartDay());
 
         view.findViewById(R.id.AddSub_Button).setOnClickListener(this);
         view.findViewById(R.id.datepick).setOnClickListener(this);
@@ -83,11 +64,10 @@ public class AddSubFragment extends Fragment implements View.OnClickListener{
             View root = requireView();
             EditText nameEdit = root.findViewById(R.id.AddSub_subscribeName);
             EditText amountEdit = root.findViewById(R.id.AddSub_subscribeAmount);
-            EditText payStartDayEdit = root.findViewById(R.id.AddSub_subscribePaymentStartDay);
+            TextView payStartDayText = root.findViewById(R.id.AddSub_subscribePaymentStartDay);
 
             String name = nameEdit.getText().toString().trim();
             String amountStr = amountEdit.getText().toString().trim();
-            String payStartDay = payStartDayEdit.getText().toString().trim();
 
             boolean hasError = false;
             EditText firstErrorView = null;
@@ -102,26 +82,29 @@ public class AddSubFragment extends Fragment implements View.OnClickListener{
                 if (firstErrorView == null) firstErrorView = amountEdit;
                 hasError = true;
             }
-            if (payStartDay.isEmpty()) {
-                payStartDayEdit.setError("결제 시작일을 선택하세요");
-                if (firstErrorView == null) firstErrorView = payStartDayEdit;
+            if (startDay.isEmpty()) {
+                payStartDayText.setError("결제 시작일을 선택하세요");
+                Toast.makeText(requireContext(), "결제 시작일을 선택하세요", Toast.LENGTH_SHORT).show();
                 hasError = true;
             }
 
             if (hasError) {
-                firstErrorView.requestFocus();
+                if (firstErrorView != null) firstErrorView.requestFocus();
                 return;
             }
 
             dbHelper = new DBHelper(requireContext());
 
             long amount = Long.parseLong(amountStr);
-            String category = ((Spinner) root.findViewById(R.id.spinner_subscribeCategory)).getSelectedItem().toString();
-            String cycle = ((Spinner) root.findViewById(R.id.spinner_subscribePayCycle)).getSelectedItem().toString();
+            ChipGroup catGroup = root.findViewById(R.id.catGroup);
+            String category = ((Chip) root.findViewById(catGroup.getCheckedChipId())).getText().toString();
+            RadioGroup cycleGroup = root.findViewById(R.id.cycleGroup);
+            String cycle = ((RadioButton) root.findViewById(cycleGroup.getCheckedRadioButtonId())).getText().toString();
+            String payStartDay = startDay;
             String paymentMethod = ((EditText) root.findViewById(R.id.AddSub_subscribePaymentMethod)).getText().toString();
             String memo = ((EditText) root.findViewById(R.id.AddSub_subscribeMemo)).getText().toString();
-            int subscribeActive = ((CheckBox) root.findViewById(R.id.AddSub_subscribeActive)).isChecked() ? 1 : 0;
-            int alarmActive = ((CheckBox) root.findViewById(R.id.AddSub_subscribeAlarmActivate)).isChecked() ? 1 : 0;
+            int subscribeActive = ((CompoundButton) root.findViewById(R.id.AddSub_subscribeActive)).isChecked() ? 1 : 0;
+            int alarmActive = ((CompoundButton) root.findViewById(R.id.AddSub_subscribeAlarmActivate)).isChecked() ? 1 : 0;
 
             subscription = new Subscription(name, category, amount, cycle, payStartDay, paymentMethod, memo, subscribeActive, alarmActive);
 
@@ -135,17 +118,29 @@ public class AddSubFragment extends Fragment implements View.OnClickListener{
 
         if(view.getId()==R.id.datepick||view.getId()==R.id.AddSub_subscribePaymentStartDay){
             Calendar calendar = Calendar.getInstance();
-            EditText dateText = requireView().findViewById(R.id.AddSub_subscribePaymentStartDay);
             int cyear = calendar.get(Calendar.YEAR);
             int cmonth = calendar.get(Calendar.MONTH);
             int cdayOfMonth = calendar.get(Calendar.DAY_OF_MONTH);
             DatePickerDialog datePickerDialog = new DatePickerDialog(requireContext(), (view1, year, month, dayOfMonth) -> {
-                dateText.setText(String.format(Locale.KOREA, "%04d-%02d-%02d",year,month+1,dayOfMonth));
-                dateText.setError(null);
+                startDay = String.format(Locale.KOREA, "%04d-%02d-%02d",year,month+1,dayOfMonth);
+                showStartDay();
             },cyear,cmonth,cdayOfMonth);
             datePickerDialog.show();
 
         }
 
+    }
+
+    private void showStartDay() {
+        if (startDay.isEmpty()) return;
+        View root = requireView();
+        LocalDate date = LocalDate.parse(startDay);
+        boolean yearly = ((RadioGroup) root.findViewById(R.id.cycleGroup)).getCheckedRadioButtonId() == R.id.cycleYear;
+        TextView dateText = root.findViewById(R.id.AddSub_subscribePaymentStartDay);
+        dateText.setText(date.format(DateTimeFormatter.ofPattern("yyyy년 M월 d일 (E)", Locale.KOREAN)));
+        dateText.setError(null);
+        ((TextView) root.findViewById(R.id.payHint)).setText(yearly
+                ? getString(R.string.add_year, date.getMonthValue(), date.getDayOfMonth())
+                : getString(R.string.add_month, date.getDayOfMonth()));
     }
 }

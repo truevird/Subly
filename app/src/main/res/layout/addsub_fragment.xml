@@ -1,184 +1,383 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#E7E7E7"
-    android:padding="20dp"
-    >
+    android:background="@color/canvas"
+    android:orientation="vertical">
 
-    <LinearLayout
-        android:orientation="vertical"
+    <ScrollView
+        style="@style/Screen"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="구독 등록"
-            android:textSize="30dp"
-            android:textStyle="bold"
-            android:textAppearance="@style/Text.Head"
-            />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="서비스 이름"
-            android:padding="5dp"
-            android:textAppearance="@style/Text.Body.Gray"
-            />
-        <EditText
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="10dp"
-            android:id="@+id/AddSub_subscribeName"
-            android:textColor="@color/ink"
-            android:textColorHint="@color/slate"
-            android:backgroundTint="@color/slate"
-            />
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="결제 금액"
-            android:padding="5dp"
-            android:textAppearance="@style/Text.Body.Gray"
-            />
-        <EditText
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="10dp"
-            android:id="@+id/AddSub_subscribeAmount"
-            android:inputType="number"
-            android:textColor="@color/ink"
-            android:textColorHint="@color/slate"
-            android:backgroundTint="@color/slate"
-            />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="카테고리"
-            android:padding="5dp"
-            android:textAppearance="@style/Text.Body.Gray"
-            />
-        <Spinner
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="10dp"
-            android:id="@+id/spinner_subscribeCategory"
-            style="@style/Text.Label"
-            />
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="결제 주기"
-            android:padding="5dp"
-            android:textAppearance="@style/Text.Body.Gray"
-            />
-        <Spinner
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="10dp"
-            android:id="@+id/spinner_subscribePayCycle"/>
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="결제 시작일"
-            android:digits="0123456789-"
-            android:padding="5dp"
-            android:textAppearance="@style/Text.Body.Gray"
-            />
         <LinearLayout
+            style="@style/Page"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-            <EditText
+            android:layout_height="wrap_content">
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/header_h">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:text="@string/tab_add"
+                    android:textAppearance="@style/Text.Logo" />
+            </RelativeLayout>
+
+            <LinearLayout
+                style="@style/Report"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="10dp"
-                android:hint="2026-11-11"
-                android:inputType="date"
-                android:id="@+id/AddSub_subscribePaymentStartDay"
-                android:layout_weight="1"
-                android:textColor="@color/ink"
-                android:textColorHint="@color/slate"
-                android:backgroundTint="@color/slate"
-                />
-            <ImageView
-                android:layout_width="30dp"
-                android:layout_height="40dp"
-                android:id="@+id/datepick"
-                android:src="@drawable/calendar"></ImageView>
+                android:layout_marginTop="8dp">
 
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@id/AddSub_subscribeName"
+                    android:text="@string/add_name"
+                    android:textAppearance="@style/Text.Sub.Gray" />
 
-        </LinearLayout>
+                <EditText
+                    android:id="@+id/AddSub_subscribeName"
+                    style="@style/Field.Line"
+                    android:layout_width="match_parent"
+                    android:hint="@string/add_name_hint"
+                    android:importantForAutofill="no"
+                    android:inputType="text" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="결제 수단(선택)"
-            android:padding="5dp"
-            android:textAppearance="@style/Text.Body.Gray"
-            />
-        <EditText
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="10dp"
-            android:id="@+id/AddSub_subscribePaymentMethod"
-            android:textColor="@color/ink"
-            android:textColorHint="@color/slate"
-            android:backgroundTint="@color/slate"
-            />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:labelFor="@id/AddSub_subscribeAmount"
+                    android:text="@string/add_amount"
+                    android:textAppearance="@style/Text.Sub.Gray" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="메모"
-            android:padding="5dp"
-            android:textAppearance="@style/Text.Body.Gray"
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="4dp"
+                    android:addStatesFromChildren="true"
+                    android:background="@drawable/line_field"
+                    android:baselineAligned="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-            />
-        <EditText
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:padding="10dp"
-            android:id="@+id/AddSub_subscribeMemo"
-            android:textColor="@color/ink"
-            android:textColorHint="@color/slate"
-            android:backgroundTint="@color/slate"
-            />
+                    <EditText
+                        android:id="@+id/AddSub_subscribeAmount"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:hint="0"
+                        android:importantForAutofill="no"
+                        android:includeFontPadding="false"
+                        android:inputType="number"
+                        android:maxLength="9"
+                        android:maxLines="1"
+                        android:padding="0dp"
+                        android:textAppearance="@style/Text.Big"
+                        android:textColorHint="@color/dust" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            >
-            <CheckBox
-                android:layout_width="wrap_content"
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="@string/won"
+                        android:textAppearance="@style/Text.Unit" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/Report"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/add_cat"
+                    android:textAppearance="@style/Text.Sub.Gray" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/catGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    app:chipSpacingHorizontal="8dp"
+                    app:chipSpacingVertical="4dp"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Pick"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="OTT" />
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Pick"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="음악" />
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Pick"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="쇼핑" />
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Pick"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="독서" />
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Pick"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="배달" />
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Pick"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="소프트웨어" />
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Pick"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="기타" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/add_cycle"
+                    android:textAppearance="@style/Text.Sub.Gray" />
+
+                <RadioGroup
+                    android:id="@+id/cycleGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/touch"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/pill"
+                    android:backgroundTint="@color/canvas"
+                    android:checkedButton="@id/cycleMonth"
+                    android:orientation="horizontal"
+                    android:padding="4dp">
+
+                    <RadioButton
+                        android:id="@+id/cycleMonth"
+                        style="@style/Seg"
+                        android:text="매월" />
+
+                    <RadioButton
+                        android:id="@+id/cycleYear"
+                        style="@style/Seg"
+                        android:layout_marginStart="4dp"
+                        android:text="매년" />
+                </RadioGroup>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:text="@string/add_start"
+                    android:textAppearance="@style/Text.Sub.Gray" />
+
+                <LinearLayout
+                    android:id="@+id/datepick"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/field"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="14dp">
+
+                    <TextView
+                        android:id="@+id/AddSub_subscribePaymentStartDay"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="@string/add_start_hint"
+                        android:maxLines="1"
+                        android:textAppearance="@style/Text.Title"
+                        android:textColorHint="@color/slate" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_calendar"
+                        app:tint="@color/ink" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/payHint"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/add_start_sub"
+                    android:textAppearance="@style/Text.Small" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/Report"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@id/AddSub_subscribePaymentMethod"
+                    android:text="@string/add_pay"
+                    android:textAppearance="@style/Text.Sub.Gray" />
+
+                <EditText
+                    android:id="@+id/AddSub_subscribePaymentMethod"
+                    style="@style/Field"
+                    android:layout_width="match_parent"
+                    android:hint="@string/add_pay_hint"
+                    android:importantForAutofill="no"
+                    android:inputType="text" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:labelFor="@id/AddSub_subscribeMemo"
+                    android:text="@string/add_memo"
+                    android:textAppearance="@style/Text.Sub.Gray" />
+
+                <EditText
+                    android:id="@+id/AddSub_subscribeMemo"
+                    style="@style/Field"
+                    android:layout_width="match_parent"
+                    android:hint="@string/add_memo_hint"
+                    android:importantForAutofill="no"
+                    android:inputType="text" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="구독 활성화 여부"
-                android:id="@+id/AddSub_subscribeActive"
-                android:layout_weight="1"
-                android:textColor="@color/ink"
-                android:buttonTint="@color/ink"
-                />
+                android:layout_marginTop="12dp"
+                android:background="@drawable/card_white"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/pad_big"
+                android:paddingTop="8dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="8dp">
 
-            <CheckBox
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="알림 기능"
-                android:id="@+id/AddSub_subscribeAlarmActivate"
-                android:layout_weight="1"
-                android:textColor="@color/ink"
-                android:buttonTint="@color/ink"
-                />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="64dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/add_active"
+                            android:textAppearance="@style/Text.Title" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/add_active_sub"
+                            android:textAppearance="@style/Text.Small" />
+                    </LinearLayout>
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/AddSub_subscribeActive"
+                        style="@style/Toggle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:checked="true"
+                        android:contentDescription="@string/add_active" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/ghost" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="64dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/cd_alarm"
+                            android:textAppearance="@style/Text.Title" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/add_alarm_sub"
+                            android:textAppearance="@style/Text.Small" />
+                    </LinearLayout>
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/AddSub_subscribeAlarmActivate"
+                        style="@style/Toggle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:checked="true"
+                        android:contentDescription="@string/cd_alarm" />
+                </LinearLayout>
+            </LinearLayout>
         </LinearLayout>
+    </ScrollView>
 
-        <Button
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="구독 등록"
-            android:id="@+id/AddSub_Button"
-            style="@style/Btn.Small"
-            />
-    </LinearLayout>
-</ScrollView>
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/ghost" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/AddSub_Button"
+        style="@style/Btn.Main"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginStart="@dimen/side"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="@dimen/side"
+        android:layout_marginBottom="12dp"
+        android:text="@string/add_save" />
+</LinearLayout>
