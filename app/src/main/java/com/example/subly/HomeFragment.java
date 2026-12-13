@@ -47,6 +47,7 @@ public class HomeFragment extends Fragment {
     TextView remain;//남은 구독료
     TextView total_price;//이번 달 구독료
     TextView more;//더보기 버튼
+    TextView cd_avatar;//대화상자 내부 아이콘
     TextView cd_text;//대화상자 내부 구독명
     TextView cd_type;//대화상자 내부 구독 종류
     TextView cd_price;//대화상자 내부 가격
@@ -90,6 +91,7 @@ public class HomeFragment extends Fragment {
         detailDialog = new Dialog(requireContext());
         detailDialog.setContentView(R.layout.custom_dialog);
         detailDialog.setTitle("상세 화면");
+        cd_avatar = detailDialog.findViewById(R.id.cd_avatar);
         cd_text = detailDialog.findViewById(R.id.cd_name);
         cd_type = detailDialog.findViewById(R.id.cd_type);
         cd_price = detailDialog.findViewById(R.id.cd_price);
@@ -462,6 +464,7 @@ public class HomeFragment extends Fragment {
     }
 
     private void showDetailDialog(Subscription item) {//대화상자 보여주는 함수
+        cd_avatar.setText(item.getName().substring(0, 1).toUpperCase(Locale.KOREA));
         cd_text.setText(item.getName());
         cd_type.setText(item.getCategory());
         cd_price.setText(nf.format(item.getAmount()) + "원");
