@@ -110,6 +110,7 @@ public class AddSubFragment extends Fragment implements View.OnClickListener{
 
             if(dbHelper.insertSubscription(subscription)){
                 Toast.makeText(requireContext().getApplicationContext(),"생성 성공", Toast.LENGTH_SHORT).show();
+                resetForm();
             }else{
                 Toast.makeText(requireContext().getApplicationContext(),"생성 실패", Toast.LENGTH_SHORT).show();
             }
@@ -142,5 +143,40 @@ public class AddSubFragment extends Fragment implements View.OnClickListener{
         ((TextView) root.findViewById(R.id.payHint)).setText(yearly
                 ? getString(R.string.add_year, date.getMonthValue(), date.getDayOfMonth())
                 : getString(R.string.add_month, date.getDayOfMonth()));
+    }
+
+
+    private void resetForm() {
+        View root = requireView();
+
+        // EditText 초기화
+        ((EditText) root.findViewById(R.id.AddSub_subscribeName)).setText("");
+        ((EditText) root.findViewById(R.id.AddSub_subscribeAmount)).setText("");
+        ((EditText) root.findViewById(R.id.AddSub_subscribePaymentMethod)).setText("");
+        ((EditText) root.findViewById(R.id.AddSub_subscribeMemo)).setText("");
+
+        // 결제 시작일 초기화
+        startDay = "";
+
+        TextView dateText = root.findViewById(R.id.AddSub_subscribePaymentStartDay);
+        dateText.setText("");
+        dateText.setError(null);
+
+        ((TextView) root.findViewById(R.id.payHint)).setText(R.string.add_start_sub);
+
+        // 카테고리 초기화
+        ChipGroup catGroup = root.findViewById(R.id.catGroup);
+        catGroup.check(catGroup.getChildAt(0).getId());
+
+        // 결제 주기 초기화
+        RadioGroup cycleGroup = root.findViewById(R.id.cycleGroup);
+        cycleGroup.check(R.id.cycleMonth);
+
+        // 구독 활성화 및 알림 초기화
+        ((CompoundButton) root.findViewById(R.id.AddSub_subscribeActive))
+                .setChecked(true);
+
+        ((CompoundButton) root.findViewById(R.id.AddSub_subscribeAlarmActivate))
+                .setChecked(true);
     }
 }
