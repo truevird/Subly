@@ -86,7 +86,7 @@ public final class PaymentSmsParser {
             return parseLabeledPayment(text, fields, merchant, serviceNames, receivedDate);
         }
 
-        // 카드 문자에서는 날짜 앞의 금액과 날짜 뒤의 가맹점을 구분한다.
+        // 카드 문자에서는 날짜 앞의 금액과 날짜 뒤의 가맹점을 구분
         String oneLine = WHITESPACE.matcher(text).replaceAll(" ").trim();
         Matcher card = CARD_APPROVAL.matcher(oneLine);
         Matcher cardDate = DATE_TIME.matcher(oneLine);

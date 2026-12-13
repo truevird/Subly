@@ -48,55 +48,6 @@ public class DBHelper extends SQLiteOpenHelper {
                 "        ON DELETE RESTRICT" +
                 ");");
 
-        // 구독 정보 더미 데이터 추가
-        sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
-                "VALUES ('넷플릭스', 'OTT', 4900, '매월', '2026-11-15', '2026-01-15', '신용카드', '공유 계정', 1, 1);");
-
-
-        sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
-                "VALUES ('유튜브 프리미엄', 'OTT', 11900, '매월', '2026-11-25', '2026-01-25', '체크카드', '가족 공유', 1, 1);");
-
-
-        sqLiteDatabase.execSQL("INSERT INTO Subscription (Name, Category, amount, payment_cycle, billing_day, startPayment_day, payment_method, memo, subscribe_active, alarm_active) " +
-                "VALUES ('ChatGPT Plus', 'AI', 5800, '매월', '2026-11-10', '2026-02-10', '카카오페이', '업무용', 1, 1);");
-        // 구독 결제 더미 데이터 추가
-
-        sqLiteDatabase.execSQL(
-                "INSERT INTO PaymentHistory " +
-                        "(subscription_id, paid_date, paid_amount) " +
-                        "VALUES (1, '2026-09-15', 4900);"
-        );
-
-        sqLiteDatabase.execSQL(
-                "INSERT INTO PaymentHistory " +
-                        "(subscription_id, paid_date, paid_amount) " +
-                        "VALUES (1, '2026-10-15', 4900);"
-        );
-
-        sqLiteDatabase.execSQL(
-                "INSERT INTO PaymentHistory " +
-                        "(subscription_id, paid_date, paid_amount) " +
-                        "VALUES (2, '2026-09-25', 11900);"
-        );
-
-        sqLiteDatabase.execSQL(
-                "INSERT INTO PaymentHistory " +
-                        "(subscription_id, paid_date, paid_amount) " +
-                        "VALUES (2, '2026-10-25', 11900);"
-        );
-
-        sqLiteDatabase.execSQL(
-                "INSERT INTO PaymentHistory " +
-                        "(subscription_id, paid_date, paid_amount) " +
-                        "VALUES (3, '2026-09-10', 5800);"
-        );
-
-        sqLiteDatabase.execSQL(
-                "INSERT INTO PaymentHistory " +
-                        "(subscription_id, paid_date, paid_amount) " +
-                        "VALUES (3, '2026-10-10', 5800);"
-        );
-
         createPendingSubscriptionTable(sqLiteDatabase);
     }
 
@@ -303,7 +254,7 @@ public class DBHelper extends SQLiteOpenHelper {
             return false;
     }
 
-    // 직접 등록한 구독은 시작일부터 오늘까지의 결제 이력을 함께 저장한다.
+    // 구독 등록 시 현재까지의 PaymentHistory 추가
     public boolean insertManualSubscription(Subscription subscription) {
         if (!subscription.hasSupportedCycle()) {
             return false;

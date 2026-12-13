@@ -31,7 +31,7 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
         setData(null, histories);
     }
 
-    // 이번 달 결제 이력과 결제 예정 구독을 결제 수단별로 집계.
+    // 이번 달 결제 이력과 결제 예정 구독을 결제 수단별로 집계
     public void setSubscriptions(List<Subscription> subscriptions, List<PaymentHistory> histories) {
         setData(subscriptions, histories);
     }
