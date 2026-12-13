@@ -13,11 +13,11 @@ public class PaymentSmsParserTest {
     private static final String[] SERVICES = {"넷플릭스", "Netflix", "티빙", "TVING", "멜론", "Melon"};
 
     @Test
-    public void appleCardPaymentRequiresServiceNameInput() {
-        assertPayment(
-                "[Web발신] 현대카드(5678)해외승인 김*수님 14,900원 (KRW) 12/07 11:30 apple.com",
-                "", 14900, RECEIVED_DATE
-        );
+    public void cardApprovalRequiresKnownServiceName() {
+        String approval = "[Web발신] 현대카드(5678)해외승인 김*수님 14,900원 (KRW) 12/07 11:30 ";
+        assertNull(PaymentSmsParser.parse(approval + "apple.com", SERVICES, RECEIVED_DATE));
+        assertNull(PaymentSmsParser.parse(approval + "www.apple.com", SERVICES, RECEIVED_DATE));
+        assertPayment(approval + "Netflix", "Netflix", 14900, RECEIVED_DATE);
     }
 
     @Test
@@ -72,7 +72,7 @@ public class PaymentSmsParserTest {
                 "[Web발신] 신한카드(1234)승인 취소 14,900원 12/07 11:30 넷플릭스",
                 "[네이버페이] 정기결제가 취소되었습니다. 결제처: 티빙 결제금액: 13,500원",
                 "[카카오페이] 정기결제 안내 가맹점: 멜론 결제금액: 8,690원",
-                "[Web발신] 현대카드(5678)해외승인 14.90 USD 12/07 11:30 apple.com",
+                "[Web발신] 현대카드(5678)해외승인 14.90 USD 12/07 11:30 Netflix",
                 "[Web발신] 신한카드(1234)승인 14,900원 15,000원 12/07 11:30 넷플릭스",
                 "[Web발신] 신한카드(1234)승인 12/07 11:30 넷플릭스 누적124,500원",
                 "[Web발신] 현대카드(5678)해외승인 14,900원 12/07 11:30 apple.com.example",

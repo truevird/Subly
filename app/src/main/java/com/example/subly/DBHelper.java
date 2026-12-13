@@ -143,15 +143,35 @@ public class DBHelper extends SQLiteOpenHelper {
     }
 
     public boolean confirmPendingSubscription(long id, Subscription subscription) {
+
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
+
         try {
-            // 후보가 남아 있을 때만 저장하고, 저장에 실패하면 삭제도 되돌린다.
-            if (!deletePendingSubscription(id) || !insertSubscription(subscription)) {
+            // 임시 구독 정보 삭제
+            if (!deletePendingSubscription(id)) {
                 return false;
             }
+
+            // 구독 정보 추가
+            long subscriptionId = insertSubscription(subscription);
+
+            if (subscriptionId == -1) {
+                return false;
+            }
+
+            // 결제 이력 추가
+            if (!insertPaymentHistory(subscriptionId,
+                    subscription.getStartPaymentDay(),
+                    subscription.getAmount())) {
+                return false;
+            }
+
+            // 트랜잭션 성공
             db.setTransactionSuccessful();
+
             return true;
+
         } finally {
             db.endTransaction();
         }
@@ -279,11 +299,10 @@ public class DBHelper extends SQLiteOpenHelper {
     }
 
     // Subscription 객체를 DB에 삽입
-    public boolean insertSubscription(Subscription subscription){
+    public long insertSubscription(Subscription subscription){
 
         SQLiteDatabase db = this.getWritableDatabase();
         SQLiteStatement stmt = null;
-        boolean result;
 
         try {
 
@@ -302,19 +321,13 @@ public class DBHelper extends SQLiteOpenHelper {
             stmt.bindLong(9, subscription.getSubscribeActive());
             stmt.bindLong(10, subscription.getAlarmActive());
 
-            long rowId = stmt.executeInsert();
-
-            if(rowId != -1)
-                result = true;
-            else
-                result = false;
+            return stmt.executeInsert();
 
         } finally {
             if (stmt != null) {
                 stmt.close();
             }
         }
-        return result;
     }
 
     public boolean updateSubscriptionAlarm(int id, boolean enabled) {
@@ -424,7 +437,7 @@ public class DBHelper extends SQLiteOpenHelper {
     }
 
     // Subscription에 해당되는 PaymentHistory 추가
-    public boolean insertPaymentHistory(Integer subscription_id, String paid_date, long paid_amount){
+    public boolean insertPaymentHistory(long subscription_id, String paid_date, long paid_amount){
 
         SQLiteDatabase db = this.getWritableDatabase();
 

@@ -29,8 +29,6 @@ public final class PaymentSmsParser {
             "결제(?:가|이)?\\s*(?:정상적으로\\s*)?완료(?:되었습니다|됐습니다|했습니다)?(?![가-힣])"
     );
     private static final Pattern RECURRING = Pattern.compile("정기\\s*결제");
-
-    // 항목 사이가 줄바꿈이거나, 한 줄에 이어져 있어도 다음 라벨에서 멈춘다.
     private static final String LABEL =
             "(?:결제처|가맹점|이용처|사용처|상품명|결제 *수단|누적 *금액"
                     + "|다음 *결제 *(?:예정일시|예정일|일시|일자|일)"
@@ -48,10 +46,6 @@ public final class PaymentSmsParser {
     );
     private static final Pattern CARD_SUMMARY = Pattern.compile(
             "(?<![\\p{L}\\p{N}])(?:누적(?: *금액)?|누계|합계|잔액|한도)(?= *[:0-9])"
-    );
-    private static final Pattern APPLE_MERCHANT = Pattern.compile(
-            "(?<![a-z0-9.-])(?:www\\.)?apple\\.com(?![a-z0-9.-])",
-            Pattern.CASE_INSENSITIVE
     );
     private static final Pattern WHITESPACE = Pattern.compile("[\\s\\p{Z}]+");
 
@@ -106,9 +100,6 @@ public final class PaymentSmsParser {
                 }
                 String cardMerchant = CARD_SUMMARY.split(oneLine.substring(cardDate.end()), 2)[0];
                 String serviceName = findServiceName(cardMerchant, serviceNames);
-                if (serviceName == null && APPLE_MERCHANT.matcher(cardMerchant).find()) {
-                    serviceName = "";
-                }
                 return payment(serviceName, amountText, parseDate(cardDate, receivedDate));
             }
         }

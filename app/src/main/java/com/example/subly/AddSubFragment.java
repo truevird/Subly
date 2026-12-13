@@ -108,7 +108,7 @@ public class AddSubFragment extends Fragment implements View.OnClickListener{
 
             subscription = new Subscription(name, category, amount, cycle, payStartDay, paymentMethod, memo, subscribeActive, alarmActive);
 
-            if(dbHelper.insertSubscription(subscription)){
+            if(dbHelper.insertSubscription(subscription) != -1){
                 Toast.makeText(requireContext().getApplicationContext(),"생성 성공", Toast.LENGTH_SHORT).show();
                 resetForm();
             }else{
