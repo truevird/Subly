@@ -47,30 +47,9 @@ public class Subscription {
         public Subscription(String name, String category, long amount, String payment_cycle,
                             String startPayment_day, String payment_method, String memo,
                             Integer subscribe_active, Integer alarm_active){
-
-                this.id = null;
-                this.name = name;
-                this.category = category;
-                this.amount = amount;
-                this.payment_cycle = payment_cycle;
-                this.startPayment_day = startPayment_day;
-                this.payment_method = payment_method;
-                this.memo = memo;
-                this.subscribe_active = subscribe_active;
-                this.alarm_active = alarm_active;
-
-                LocalDate date = LocalDate.parse(startPayment_day);
-
-                if(date.isBefore(LocalDate.now())){
-                        if(payment_cycle.equals("매월")){
-                                date = date.plusMonths(1);
-                        }else if (payment_cycle.equals("매년")){
-                                date = date.plusYears(1);
-                        }
-                }
-
-
-                this.billing_day = date.toString();
+                this(null, name, category, amount, payment_cycle,
+                        firstBillingDateAfter(LocalDate.parse(startPayment_day), LocalDate.now(), payment_cycle).toString(),
+                        startPayment_day, payment_method, memo, subscribe_active, alarm_active);
         }
 
         public Integer getId() {
@@ -91,6 +70,10 @@ public class Subscription {
 
         public String getPaymentCycle() {
                 return payment_cycle;
+        }
+
+        boolean hasSupportedCycle() {
+                return "매월".equals(payment_cycle) || "매년".equals(payment_cycle);
         }
 
         public String getBillingDay() {
@@ -119,6 +102,10 @@ public class Subscription {
 
         void setAlarmActive(boolean enabled) {
                 alarm_active = enabled ? 1 : 0;
+        }
+
+        static LocalDate firstBillingDateAfter(LocalDate start, LocalDate day, String cycle) {
+                return firstBillingDateOnOrAfter(start, day.plusDays(1), cycle);
         }
 
         static LocalDate firstBillingDateOnOrAfter(LocalDate start, LocalDate earliest, String cycle) {

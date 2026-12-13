@@ -10,8 +10,10 @@ import android.database.sqlite.SQLiteStatement;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 public class DBHelper extends SQLiteOpenHelper {
 
@@ -20,7 +22,11 @@ public class DBHelper extends SQLiteOpenHelper {
     private static final String PENDING_SUBSCRIPTIONS = "PendingSubscription";
 
     public DBHelper(Context context){
-        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+        this(context, DATABASE_NAME);
+    }
+
+    DBHelper(Context context, String databaseName) {
+        super(context, databaseName, null, DATABASE_VERSION);
     }
 
 
@@ -178,12 +184,13 @@ public class DBHelper extends SQLiteOpenHelper {
     }
     
     public List<Subscription> getAllSubscriptions() {
+        return querySubscriptions(null, null);
+    }
+
+    private List<Subscription> querySubscriptions(String selection, String[] args) {
         List<Subscription> subList = new ArrayList<>();
-        SQLiteDatabase db = this.getReadableDatabase();
-
-        Cursor cursor = db.rawQuery("SELECT * FROM Subscription", null);
-
-        if (cursor != null) {
+        try (Cursor cursor = getReadableDatabase().query("Subscription", null, selection, args,
+                null, null, null)) {
             while (cursor.moveToNext()) {
 
                 Integer id = getSafeInt(cursor, "id");
@@ -206,12 +213,10 @@ public class DBHelper extends SQLiteOpenHelper {
 
                 subList.add(subscription);
             }
-            cursor.close();
         }
-        db.close();
-
         return subList;
     }
+
     public List<PaymentHistory> getPaymentHistories(
             String startDate,
             String endDate) {
@@ -296,6 +301,31 @@ public class DBHelper extends SQLiteOpenHelper {
             return true;
         else
             return false;
+    }
+
+    // 직접 등록한 구독은 시작일부터 오늘까지의 결제 이력을 함께 저장한다.
+    public boolean insertManualSubscription(Subscription subscription) {
+        if (!subscription.hasSupportedCycle()) {
+            return false;
+        }
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            long id = insertSubscription(subscription);
+            if (id == -1) {
+                return false;
+            }
+
+            LocalDate start = LocalDate.parse(subscription.getStartPaymentDay());
+            LocalDate next = LocalDate.parse(subscription.getBillingDay());
+            if (!recordPayments(id, subscription, start, next)) {
+                return false;
+            }
+            db.setTransactionSuccessful();
+            return true;
+        } finally {
+            db.endTransaction();
+        }
     }
 
     // Subscription 객체를 DB에 삽입
@@ -397,43 +427,69 @@ public class DBHelper extends SQLiteOpenHelper {
         }
     }
 
-    public void updateExpiredSubscription(String today){
+    public void updateExpiredSubscription(String today) {
+        LocalDate through = LocalDate.parse(today);
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            List<Subscription> due = querySubscriptions(
+                    "subscribe_active = 1 AND billing_day <= ?", new String[]{today});
+            for (Subscription item : due) {
+                if (!item.hasSupportedCycle() || item.getStartPaymentDay() == null) {
+                    continue;
+                }
+                LocalDate start;
+                LocalDate billing;
+                try {
+                    start = LocalDate.parse(item.getStartPaymentDay());
+                    billing = LocalDate.parse(item.getBillingDay());
+                } catch (DateTimeParseException e) {
+                    continue;
+                }
+                // 예전 갱신 방식으로 31일이 28일로 밀린 경우에도 같은 달을 두 번 기록하지 않는다.
+                LocalDate firstDue = Subscription.firstBillingDateOnOrAfter(
+                        start, billing, item.getPaymentCycle());
+                LocalDate next = Subscription.firstBillingDateAfter(start, through, item.getPaymentCycle());
+                if (!recordPayments(item.getId(), item, firstDue, next)) {
+                    return;
+                }
 
-        SQLiteDatabase db = this.getWritableDatabase();
-
-        Cursor cursor = db.query(
-                "Subscription",
-                new String[]{"id", "amount", "payment_cycle",  "billing_day"},
-                "subscribe_active = ? AND billing_day < ?",
-                new String[]{"1", today},
-                null,
-                null,
-                null
-        );
-
-        while(cursor.moveToNext()){
-            Integer id = getSafeInt(cursor, "id");
-            long amount = getSafeLong(cursor, "amount");
-            String payment_cycle = getSafeString(cursor, "payment_cycle");
-            String billing_day = getSafeString(cursor, "billing_day");
-
-            LocalDate next_billing_day = LocalDate.parse(billing_day);
-
-            if("매월".equals(payment_cycle)){
-                next_billing_day = next_billing_day.plusMonths(1);
+                ContentValues values = new ContentValues();
+                values.put("billing_day", next.toString());
+                if (db.update("Subscription", values, "id = ?",
+                        new String[]{item.getId().toString()}) != 1) {
+                    return;
+                }
             }
-
-            if("매년".equals(payment_cycle)){
-                next_billing_day = next_billing_day.plusYears(1);
-            }
-
-            insertPaymentHistory(id, billing_day, amount);
-
-            ContentValues contentValues = new ContentValues();
-            contentValues.put("billing_day", next_billing_day.toString());
-
-            db.update("Subscription", contentValues, "id = ?", new String[]{id.toString()});
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
         }
+    }
+
+    // 첫 결제일을 기준으로 계산해 2월 말일을 지나도 원래 결제일로 돌아온다.
+    private boolean recordPayments(long id, Subscription item, LocalDate first, LocalDate next) {
+        Set<String> recorded = new HashSet<>();
+        // 기존 구독의 이력은 날짜만 확인하고 당시 결제 금액은 그대로 둔다.
+        if (item.getId() != null) {
+            String[] args = {String.valueOf(id), first.toString(), next.toString()};
+            try (Cursor cursor = getReadableDatabase().query("PaymentHistory", new String[]{"paid_date"},
+                    "subscription_id = ? AND paid_date >= ? AND paid_date < ?", args, null, null, null)) {
+                while (cursor.moveToNext()) {
+                    recorded.add(cursor.getString(0));
+                }
+            }
+        }
+
+        LocalDate start = LocalDate.parse(item.getStartPaymentDay());
+        for (LocalDate date = first; date.isBefore(next);
+             date = Subscription.firstBillingDateAfter(start, date, item.getPaymentCycle())) {
+            String paidDate = date.toString();
+            if (!recorded.contains(paidDate) && !insertPaymentHistory(id, paidDate, item.getAmount())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // Subscription에 해당되는 PaymentHistory 추가

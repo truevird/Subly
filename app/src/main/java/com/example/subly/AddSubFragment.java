@@ -1,7 +1,9 @@
 package com.example.subly;
 
 import android.app.DatePickerDialog;
+import android.database.sqlite.SQLiteException;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -27,8 +29,6 @@ import java.util.Locale;
 
 public class AddSubFragment extends Fragment implements View.OnClickListener{
 
-    Subscription subscription;
-    DBHelper dbHelper;
     String startDay = "";
 
     public AddSubFragment(){
@@ -56,8 +56,6 @@ public class AddSubFragment extends Fragment implements View.OnClickListener{
 
     @Override
     public void onClick(View view) {
-
-        Subscription subscription;
 
         if(view.getId() == R.id.AddSub_Button){
 
@@ -93,8 +91,6 @@ public class AddSubFragment extends Fragment implements View.OnClickListener{
                 return;
             }
 
-            dbHelper = new DBHelper(requireContext());
-
             long amount = Long.parseLong(amountStr);
             ChipGroup catGroup = root.findViewById(R.id.catGroup);
             String category = ((Chip) root.findViewById(catGroup.getCheckedChipId())).getText().toString();
@@ -106,9 +102,18 @@ public class AddSubFragment extends Fragment implements View.OnClickListener{
             int subscribeActive = ((CompoundButton) root.findViewById(R.id.AddSub_subscribeActive)).isChecked() ? 1 : 0;
             int alarmActive = ((CompoundButton) root.findViewById(R.id.AddSub_subscribeAlarmActivate)).isChecked() ? 1 : 0;
 
-            subscription = new Subscription(name, category, amount, cycle, payStartDay, paymentMethod, memo, subscribeActive, alarmActive);
+            Subscription subscription = new Subscription(name, category, amount, cycle, payStartDay,
+                    paymentMethod, memo, subscribeActive, alarmActive);
 
-            if(dbHelper.insertSubscription(subscription) != -1){
+            boolean saved;
+            try (DBHelper dbHelper = new DBHelper(requireContext())) {
+                saved = dbHelper.insertManualSubscription(subscription);
+            } catch (SQLiteException e) {
+                Log.e("AddSubFragment", "구독과 결제 이력 저장 실패", e);
+                saved = false;
+            }
+
+            if (saved) {
                 Toast.makeText(requireContext().getApplicationContext(),"생성 성공", Toast.LENGTH_SHORT).show();
                 resetForm();
             }else{

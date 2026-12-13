@@ -8,6 +8,22 @@ import static org.junit.Assert.assertEquals;
 
 public class SubscriptionBillingDateTest {
     @Test
+    public void manualRegistrationOnlySchedulesFuturePayments() {
+        LocalDate today = LocalDate.now();
+        LocalDate firstOfMonth = today.withDayOfMonth(1);
+        assertEquals(firstOfMonth.plusMonths(1), manualBillingDay(firstOfMonth.minusMonths(3), "매월"));
+        assertEquals(today.plusMonths(1), manualBillingDay(today, "매월"));
+        assertEquals(today.plusYears(1), manualBillingDay(today, "매년"));
+        assertEquals(today.plusDays(1), manualBillingDay(today.plusDays(1), "매월"));
+    }
+
+    private LocalDate manualBillingDay(LocalDate start, String cycle) {
+        Subscription item = new Subscription("구독", "기타", 1000, cycle,
+                start.toString(), "", "", 1, 1);
+        return LocalDate.parse(item.getBillingDay());
+    }
+
+    @Test
     public void monthlyScheduleClampsFebruaryAndReturnsToTheOriginalDay() {
         LocalDate start = LocalDate.of(2026, 1, 31);
 
