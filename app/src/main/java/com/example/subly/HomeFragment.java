@@ -3,17 +3,23 @@ package com.example.subly;
 import static com.example.subly.MainActivity.getYearlyAmount;
 import static com.example.subly.MainActivity.getDday;
 import static com.example.subly.MainActivity.isActiveSubscription;
+import android.app.DatePickerDialog;
 import android.app.Dialog;
+import android.database.sqlite.SQLiteException;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -22,8 +28,13 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+
 import java.text.NumberFormat;
+import java.time.DateTimeException;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 
@@ -36,6 +47,7 @@ public class HomeFragment extends Fragment {
     TextView remain;//남은 구독료
     TextView total_price;//이번 달 구독료
     TextView more;//더보기 버튼
+    TextView cd_avatar;//대화상자 내부 아이콘
     TextView cd_text;//대화상자 내부 구독명
     TextView cd_type;//대화상자 내부 구독 종류
     TextView cd_price;//대화상자 내부 가격
@@ -56,6 +68,9 @@ public class HomeFragment extends Fragment {
     ImageView arrow2;//보라색 상자의 화살표
     ImageView arrow3;//검은색 상자의 화살표
     Dialog detailDialog;//커스텀 대화상자
+    private Dialog pendingDialog;
+    private LocalDate pendingPaidDate;
+    private Dialog editDialog;
 
     Subscription nearestSubscription;//가장 결제일이 가까운 구독
     NumberFormat nf = NumberFormat.getNumberInstance(Locale.KOREA);
@@ -76,6 +91,7 @@ public class HomeFragment extends Fragment {
         detailDialog = new Dialog(requireContext());
         detailDialog.setContentView(R.layout.custom_dialog);
         detailDialog.setTitle("상세 화면");
+        cd_avatar = detailDialog.findViewById(R.id.cd_avatar);
         cd_text = detailDialog.findViewById(R.id.cd_name);
         cd_type = detailDialog.findViewById(R.id.cd_type);
         cd_price = detailDialog.findViewById(R.id.cd_price);
@@ -105,6 +121,7 @@ public class HomeFragment extends Fragment {
         recyclerView2.setLayoutManager(new GridLayoutManager(requireContext(),1));
         recyclerView2.setAdapter(adapter2);
         adapter2.setmClickListener((view1, item) -> showDetailDialog(item));
+        adapter2.setAlarmToggleListener(this::saveSubscriptionAlarm);
         View rv2 = view.findViewById(R.id.rv2);
         more = view.findViewById(R.id.viewmore);
 
@@ -153,7 +170,11 @@ public class HomeFragment extends Fragment {
         super.onResume();
 
         dbHelper.updateExpiredSubscription(LocalDate.now().toString());
+        refreshSubscriptions();
+        showNextPendingSubscription();
+    }
 
+    private void refreshSubscriptions() {
         List<Subscription> data = dbHelper.getAllSubscriptions();
         adapter1.updateData(data);
         adapter2.updateData(data);
@@ -170,9 +191,9 @@ public class HomeFragment extends Fragment {
             LocalDate date = LocalDate.parse(nearestSubscription.getBillingDay());
             nextInfo.setText(date.getMonthValue() + "월 " + date.getDayOfMonth() + "일 · " + nf.format(nearestSubscription.getAmount()) + "원");
         }
-        if(data.size()<=3){
-            more.setVisibility(View.GONE);
-        }
+        View listContainer = requireView().findViewById(R.id.rv2);
+        boolean canExpand = listContainer.getLayoutParams().height != ViewGroup.LayoutParams.WRAP_CONTENT;
+        more.setVisibility(data.size() > 3 && canExpand ? View.VISIBLE : View.GONE);
 
         //총결제금액, 결제예정, 결제완료 텍스트및 프로그레스 바를 위한 계산
         long totalAmount = 0;
@@ -220,7 +241,230 @@ public class HomeFragment extends Fragment {
 
     }
 
+    private void showNextPendingSubscription() {
+        if ((pendingDialog != null && pendingDialog.isShowing())
+                || (editDialog != null && editDialog.isShowing())
+                || detailDialog.isShowing()) {
+            return;
+        }
+        PendingSubscription candidate = dbHelper.getNextPendingSubscription();
+        if (candidate == null) {
+            return;
+        }
+
+        Dialog dialog = new Dialog(requireContext());
+        View content = LayoutInflater.from(dialog.getContext()).inflate(R.layout.dialog_pending, null);
+        dialog.setContentView(content, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        EditText nameInput = content.findViewById(R.id.pending_service_name);
+        EditText amountInput = content.findViewById(R.id.pending_amount);
+        ChipGroup categoryInput = content.findViewById(R.id.pending_category);
+        RadioGroup cycleInput = content.findViewById(R.id.pending_cycle);
+        View summary = content.findViewById(R.id.pending_summary);
+        View fields = content.findViewById(R.id.pending_fields);
+        nameInput.setText(candidate.serviceName);
+        amountInput.setText(Long.toString(candidate.amount));
+
+        String name = candidate.serviceName == null ? "" : candidate.serviceName;
+        ((TextView) content.findViewById(R.id.pending_avatar)).setText(name.isEmpty() ? "?" : name.substring(0, 1));
+        ((TextView) content.findViewById(R.id.pending_name_text)).setText(name);
+        ((TextView) content.findViewById(R.id.pending_amount_text)).setText(nf.format(candidate.amount) + "원");
+
+        pendingPaidDate = parsePaidDate(candidate.paidDate);
+        showPendingDate(content);
+        cycleInput.setOnCheckedChangeListener((group, checkedId) -> showPendingDate(content));
+
+        Runnable expand = () -> {
+            summary.setVisibility(View.GONE);
+            fields.setVisibility(View.VISIBLE);
+        };
+        content.findViewById(R.id.pending_fix).setOnClickListener(v -> {
+            expand.run();
+            nameInput.requestFocus();
+        });
+        if (name.isEmpty() || pendingPaidDate == null) {
+            expand.run();
+        }
+
+        content.findViewById(R.id.pending_date_row).setOnClickListener(v -> {
+            LocalDate initial = pendingPaidDate != null ? pendingPaidDate : LocalDate.now();
+            DatePickerDialog picker = new DatePickerDialog(requireContext(), (view, year, month, day) -> {
+                pendingPaidDate = LocalDate.of(year, month + 1, day);
+                showPendingDate(content);
+            }, initial.getYear(), initial.getMonthValue() - 1, initial.getDayOfMonth());
+            picker.getDatePicker().setMaxDate(System.currentTimeMillis());
+            picker.show();
+        });
+
+        content.findViewById(R.id.pending_close).setOnClickListener(v -> dialog.dismiss());
+        content.findViewById(R.id.pending_skip).setOnClickListener(
+                v -> finishPendingSubscription(candidate.id, null)
+        );
+        content.findViewById(R.id.pending_add).setOnClickListener(v -> {
+            Subscription subscription = readPendingForm(nameInput, amountInput, categoryInput, cycleInput);
+            if (subscription != null) {
+                finishPendingSubscription(candidate.id, subscription);
+            } else {
+                expand.run();
+            }
+        });
+        pendingDialog = dialog;
+        dialog.show();
+    }
+
+    private void showPendingDate(View content) {
+        TextView summaryDate = content.findViewById(R.id.pending_date_text);
+        TextView dateInput = content.findViewById(R.id.pending_paid_date);
+        TextView hint = content.findViewById(R.id.pending_hint);
+        if (pendingPaidDate == null) {
+            summaryDate.setText(R.string.pend_pick);
+            dateInput.setText(null);
+            hint.setText(R.string.pend_hint);
+            return;
+        }
+        summaryDate.setText(getString(R.string.pend_paid,
+                pendingPaidDate.format(DateTimeFormatter.ofPattern("M월 d일 (E)", Locale.KOREAN))));
+        dateInput.setText(pendingPaidDate.format(DateTimeFormatter.ofPattern("yyyy년 M월 d일 (E)", Locale.KOREAN)));
+        boolean yearly = ((RadioGroup) content.findViewById(R.id.pending_cycle)).getCheckedRadioButtonId() == R.id.pending_year;
+        hint.setText(yearly
+                ? getString(R.string.add_year, pendingPaidDate.getMonthValue(), pendingPaidDate.getDayOfMonth())
+                : getString(R.string.add_month, pendingPaidDate.getDayOfMonth()));
+    }
+
+    @Nullable
+    private static LocalDate parsePaidDate(@Nullable String text) {
+        if (text == null) {
+            return null;
+        }
+        try {
+            LocalDate date = LocalDate.parse(text.trim());
+            return date.isAfter(LocalDate.now()) ? null : date;
+        } catch (DateTimeException e) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private Subscription readPendingForm(
+            EditText nameInput, EditText amountInput, ChipGroup categoryInput, RadioGroup cycleInput
+    ) {
+        String name = nameInput.getText().toString().trim();
+        if (name.isEmpty()) {
+            nameInput.setError(getString(R.string.pending_name_required));
+            return null;
+        }
+
+        long amount;
+        try {
+            amount = Long.parseLong(amountInput.getText().toString().trim());
+        } catch (NumberFormatException e) {
+            amount = -1;
+        }
+        if (amount < 0) {
+            amountInput.setError(getString(R.string.pending_invalid_amount));
+            return null;
+        }
+
+        LocalDate today = LocalDate.now();
+        LocalDate paidDate = pendingPaidDate;
+        if (paidDate == null || paidDate.isAfter(today)) {
+            Toast.makeText(requireContext(), R.string.pend_pick, Toast.LENGTH_SHORT).show();
+            return null;
+        }
+
+        RadioButton selectedCycle = cycleInput.findViewById(cycleInput.getCheckedRadioButtonId());
+        if (selectedCycle == null) {
+            Toast.makeText(requireContext(), R.string.pending_choose_cycle, Toast.LENGTH_SHORT).show();
+            return null;
+        }
+
+        Chip selectedCategory = categoryInput.findViewById(categoryInput.getCheckedChipId());
+        String category = selectedCategory != null ? selectedCategory.getText().toString() : "기타";
+        String cycle = selectedCycle.getText().toString();
+        LocalDate earliest = paidDate.isBefore(today) ? today : paidDate.plusDays(1);
+        LocalDate nextBilling = Subscription.firstBillingDateOnOrAfter(paidDate, earliest, cycle);
+        return new Subscription(
+                null, name, category, amount, cycle, nextBilling.toString(),
+                paidDate.toString(), "", "", 1, 1
+        );
+    }
+
+    private void finishPendingSubscription(long id, @Nullable Subscription subscription) {
+        try {
+            if (subscription == null) {
+                dbHelper.deletePendingSubscription(id);
+            } else {
+                if (!dbHelper.confirmPendingSubscription(id, subscription)) {
+                    Toast.makeText(requireContext(), R.string.pending_unavailable, Toast.LENGTH_SHORT).show();
+                }
+                refreshSubscriptions();
+            }
+        } catch (SQLiteException e) {
+            Toast.makeText(requireContext(), R.string.pending_save_error, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        pendingDialog.dismiss();
+        pendingDialog = null;
+        showNextPendingSubscription();
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (pendingDialog != null) {
+            pendingDialog.dismiss();
+            pendingDialog = null;
+        }
+        if (editDialog != null) {
+            editDialog.dismiss();
+            editDialog = null;
+        }
+        detailDialog.dismiss();
+        dbHelper.close();
+        super.onDestroyView();
+    }
+
+    private void showEditSubscriptionDialog(Subscription item) {
+        detailDialog.dismiss();
+        editDialog = SubscriptionEditDialog.show(
+                getLayoutInflater(), item, this::saveEditedSubscription,
+                () -> {
+                    if (isResumed()) {
+                        showDetailDialog(item);
+                    }
+                },
+                () -> editDialog = null
+        );
+    }
+
+    private boolean saveSubscriptionAlarm(int id, boolean enabled) {
+        try {
+            if (dbHelper.updateSubscriptionAlarm(id, enabled)) {
+                return true;
+            }
+        } catch (SQLiteException e) {
+            Log.e("HomeFragment", "Failed to save subscription alarm", e);
+        }
+        Toast.makeText(requireContext(), R.string.subscription_alarm_save_error, Toast.LENGTH_SHORT).show();
+        return false;
+    }
+
+    private boolean saveEditedSubscription(Subscription updated) {
+        try {
+            if (!dbHelper.updateSubscription(updated)) {
+                Toast.makeText(requireContext(), R.string.edit_subscription_missing, Toast.LENGTH_SHORT).show();
+                return false;
+            }
+        } catch (SQLiteException e) {
+            Toast.makeText(requireContext(), R.string.edit_subscription_save_error, Toast.LENGTH_SHORT).show();
+            return false;
+        }
+
+        refreshSubscriptions();
+        return true;
+    }
+
     private void showDetailDialog(Subscription item) {//대화상자 보여주는 함수
+        cd_avatar.setText(item.getName().substring(0, 1).toUpperCase(Locale.KOREA));
         cd_text.setText(item.getName());
         cd_type.setText(item.getCategory());
         cd_price.setText(nf.format(item.getAmount()) + "원");
@@ -236,12 +480,12 @@ public class HomeFragment extends Fragment {
         detailDialog.findViewById(R.id.cd_delete).setOnClickListener(v1 -> {
             dbHelper.deletePaymentHistoryById(item.getId());
             dbHelper.deleteSubscriptionById(item.getId());
-            onResume();
+            refreshSubscriptions();
             detailDialog.dismiss();
         });
 
         detailDialog.findViewById(R.id.cd_close).setOnClickListener(v1 -> detailDialog.dismiss());
-        detailDialog.findViewById(R.id.cd_change).setOnClickListener(v1 -> detailDialog.dismiss());
+        detailDialog.findViewById(R.id.cd_change).setOnClickListener(v1 -> showEditSubscriptionDialog(item));
 
         detailDialog.show();
     }

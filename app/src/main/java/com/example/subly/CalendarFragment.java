@@ -2,6 +2,7 @@
 package com.example.subly;
 
 import static com.example.subly.MainActivity.getDday;
+import static com.example.subly.MainActivity.getYearlyAmount;
 import static com.example.subly.MainActivity.isActiveSubscription;
 import static com.example.subly.MainActivity.isBillingInMonth;
 import static com.example.subly.MainActivity.setMonthNextButtonEnabled;
@@ -37,6 +38,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
@@ -69,6 +71,7 @@ public class CalendarFragment extends Fragment {
 
     // 현재 달력 상태
     private YearMonth currentMonth = YearMonth.now();
+    private YearMonth now = YearMonth.now();
     private LocalDate selectedDate = LocalDate.now();
 
     // DB 데이터
@@ -79,6 +82,10 @@ public class CalendarFragment extends Fragment {
     private Set<LocalDate> plannedDates = new HashSet<>();
     private Set<LocalDate> historyDates = new HashSet<>();
     private TextView syncCalendarButton;
+    private TextView remainAmountLabel;
+    private TextView remainAmount;
+    private TextView paidnum;
+    private TextView paynum;
 
     private static final String PREF_NAME = "SublyCalendar";
     private static final String PREF_CALENDAR_ID = "calendar_id";
@@ -170,6 +177,10 @@ public class CalendarFragment extends Fragment {
                 calendarPermissionLauncher.launch(new String[]{Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR});
             }
         });
+        remainAmountLabel=view.findViewById(R.id.calLeftLabel);
+        remainAmount=view.findViewById(R.id.calLeft);
+        paidnum = view.findViewById(R.id.calDone);
+        paynum = view.findViewById(R.id.calPlanned);
         return view;
     }
 
@@ -224,6 +235,8 @@ public class CalendarFragment extends Fragment {
 
     // DB 데이터 조회 및 달력 갱신
     private void loadCalendarData() {
+        int remain = 0;
+        int plannednum = 0;
 
         subscriptionList.clear();
         historyList.clear();
@@ -260,6 +273,8 @@ public class CalendarFragment extends Fragment {
 
             if (isBillingInMonth(item, currentMonth)) {
                 plannedDates.add(billingDate);
+                remain += item.getAmount();
+                plannednum++;
             }
         }
 
@@ -275,6 +290,19 @@ public class CalendarFragment extends Fragment {
         monthText.setText(currentMonth.getYear() + "년 " + currentMonth.getMonthValue() + "월");
         // 달력 날짜 버튼 갱신
         calendarAdapter.setCalendarData(makeCalendarDates(), plannedDates, historyDates,  selectedDate);
+        remainAmountLabel.setText(currentMonth.getMonthValue() + "월 남은 결제");
+        NumberFormat nf = NumberFormat.getNumberInstance(Locale.KOREA);
+        if(currentMonth.equals(now)==false){
+            remainAmount.setText("0");
+            paynum.setText("결제 예정 "+0+"건");
+            paidnum.setText("결제 완료"+historyList.size()+"건");
+        }
+        else{
+            remainAmount.setText(nf.format(remain));
+            paynum.setText("결제 예정 "+plannednum+"건");
+            paidnum.setText("결제 완료"+historyList.size()+"건");
+        }
+
         // 선택 날짜 정보 갱신
         updateSelectedDate();
         // 선택 날짜의 결제 내역 갱신

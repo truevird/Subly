@@ -31,7 +31,7 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
         setData(null, histories);
     }
 
-    // 이번 달 결제 이력과 결제 예정 구독을 결제 수단별로 집계.
+    // 이번 달 결제 이력과 결제 예정 구독을 결제 수단별로 집계
     public void setSubscriptions(List<Subscription> subscriptions, List<PaymentHistory> histories) {
         setData(subscriptions, histories);
     }
@@ -46,6 +46,7 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
                 if (history == null) continue;
 
                 String method = history.getPaymentMethod();
+                if (method.equals("")) continue;
                 amountMap.put(method, amountMap.getOrDefault(method, 0L) + history.getPaidAmount());
                 String name = history.getSubscriptionName();
                 if (name != null && !name.trim().isEmpty())nameMap.computeIfAbsent(method, key -> new LinkedHashSet<>()).add(name.trim());
@@ -57,6 +58,7 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
                 if (!MainActivity.isActiveSubscription(item)) continue;
 
                 String method = item.getPaymentMethod();
+                if (method.equals("")) continue;
                 amountMap.put(method, amountMap.getOrDefault(method, 0L) + item.getAmount());
                 String name = item.getName();
                 if (name != null && !name.trim().isEmpty()) nameMap.computeIfAbsent(method, key -> new LinkedHashSet<>()).add(name.trim());

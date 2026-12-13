@@ -1,6 +1,5 @@
 package com.example.subly;
 
-import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -9,6 +8,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.time.LocalDate;
@@ -65,7 +65,8 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.ViewHo
             holder.dayNumber.setText("");
             holder.plannedDot.setVisibility(View.GONE);
             holder.historyDot.setVisibility(View.GONE);
-            holder.calendarDayItem.setBackground(makeBackground(false));
+            holder.dayNumber.setSelected(false);
+            holder.dayNumber.setActivated(false);
             holder.calendarDayItem.setTag(null);
             holder.calendarDayItem.setOnClickListener(null);
             return;
@@ -86,15 +87,16 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.ViewHo
             holder.historyDot.setVisibility(View.GONE);
         }
         // 선택 날짜 배경
-        holder.calendarDayItem.setBackground(makeBackground(date.equals(selectedDate)));
+        holder.dayNumber.setSelected(date.equals(selectedDate));
+        holder.dayNumber.setActivated(date.equals(LocalDate.now()));
         // 날짜 클릭
         // 클릭한 날짜를 View에 저장
         holder.calendarDayItem.setTag(date);
         // 클릭 리스너 등록
         holder.calendarDayItem.setOnClickListener(clickListener);
 
-        holder.plannedDot.setBackground(makeDot(Color.parseColor("#2F80ED")));
-        holder.historyDot.setBackground(makeDot(Color.parseColor("#20A56B")));
+        holder.plannedDot.setBackground(makeDot(ContextCompat.getColor(holder.itemView.getContext(), R.color.violet_strong)));
+        holder.historyDot.setBackground(makeDot(ContextCompat.getColor(holder.itemView.getContext(), R.color.ink)));
     }
     // 원형 점의 배경을 만듦.
     private GradientDrawable makeDot(int color) {
@@ -102,19 +104,6 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.ViewHo
         drawable.setShape(GradientDrawable.OVAL);
         drawable.setColor(color);
         return drawable;
-    }
-
-    // 선택된 날짜에 사용할 배경을 만듦.
-    private GradientDrawable makeBackground(boolean selected) {
-        GradientDrawable background = new GradientDrawable();
-        background.setShape(GradientDrawable.RECTANGLE);
-        background.setCornerRadius(16f);
-        if (selected) {
-            background.setColor(Color.parseColor("#EAF1FA"));
-        } else {
-            background.setColor(Color.TRANSPARENT);
-        }
-        return background;
     }
 
     @Override
