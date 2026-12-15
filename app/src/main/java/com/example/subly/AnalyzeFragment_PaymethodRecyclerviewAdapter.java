@@ -18,7 +18,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentViewHolder> {
+public class AnalyzeFragment_PaymethodRecyclerviewAdapter extends RecyclerView.Adapter<AnalyzeFragment_PaymethodRecyclerviewAdapter.PaymentViewHolder> {
 
     private final List<String> paymentMethods = new ArrayList<>();
     private final List<Long> paymentAmounts = new ArrayList<>();
@@ -94,7 +94,7 @@ public class PaymentAdapter extends RecyclerView.Adapter<PaymentAdapter.PaymentV
     @NonNull
     @Override
     public PaymentViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item3, parent, false);
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.analyze_fragment_paymethod_item, parent, false);
         return new PaymentViewHolder(view);
     }
 

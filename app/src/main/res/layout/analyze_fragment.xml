@@ -563,7 +563,7 @@
                 android:overScrollMode="never"
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                 tools:itemCount="3"
-                tools:listitem="@layout/item3" />
+                tools:listitem="@layout/analyze_fragment_paymethod_item" />
         </LinearLayout>
 
         <LinearLayout
@@ -595,7 +595,7 @@
                 android:overScrollMode="never"
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                 tools:itemCount="4"
-                tools:listitem="@layout/item4" />
+                tools:listitem="@layout/analyze_fragment_subscriptionrank_item" />
         </LinearLayout>
 
         <LinearLayout

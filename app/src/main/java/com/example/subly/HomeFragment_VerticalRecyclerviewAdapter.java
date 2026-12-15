@@ -15,21 +15,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class RecyclerviewAdapter2 extends RecyclerView.Adapter<RecyclerviewAdapter2.ViewHolder> {
+public class HomeFragment_VerticalRecyclerviewAdapter extends RecyclerView.Adapter<HomeFragment_VerticalRecyclerviewAdapter.ViewHolder> {
 
     private final List<Subscription> mdata = new ArrayList<>();
     private ItemClickListener clickListener;
     private AlarmToggleListener alarmToggleListener;
     NumberFormat nf = NumberFormat.getNumberInstance(Locale.KOREA);
 
-    public RecyclerviewAdapter2(List<Subscription> subscriptions) {
+    public HomeFragment_VerticalRecyclerviewAdapter(List<Subscription> subscriptions) {
         updateData(subscriptions);
     }
 
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item2, parent, false);
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.home_fragment_vertical_item, parent, false);
         return new ViewHolder(view);
     }
 

@@ -41,37 +41,14 @@ import java.util.Locale;
 
 public class HomeFragment extends Fragment {
     DBHelper dbHelper;
-    RecyclerviewAdapter1 adapter1;//dday기준 정렬된 구독목록 리사이클러뷰
-    RecyclerviewAdapter2 adapter2;//구독 등록순으로 등록된 구독목록 리사이클러뷰
-    TextView paid;//결제한 구독료
-    TextView remain;//남은 구독료
-    TextView total_price;//이번 달 구독료
-    TextView more;//더보기 버튼
-    TextView cd_avatar;//대화상자 내부 아이콘
-    TextView cd_text;//대화상자 내부 구독명
-    TextView cd_type;//대화상자 내부 구독 종류
-    TextView cd_price;//대화상자 내부 가격
-    TextView cd_cycle;//대화상자 내부 구독주기
-    TextView cd_day;//대화상자 내부 결제일
-    TextView cd_nextpay;//대화상자 내부 다음 결제일
-    TextView cd_pay_method;//대화상자 내부 결제 수단
-    TextView cd_memo;//대화상자 내부 메모
-    TextView summary;//상단 요약
-    ProgressBar progress;//결제한금액/총 결제금액 정도
-    TextView nextDday;//가장 가까운 구독의 dday
-    TextView nextTitle;//가장 가까운 구독의 구독명
-    TextView nextInfo;//가장 가까운 구독의 날짜와 가격
-    LinearLayout next;//가장 가까운 구독
-    LinearLayout nextEmpty;//가까운 구독이 없을때
-    Button addSub;//구독 추가 버튼
-    ImageView arrow1;//노란색 상자의 화살표
-    ImageView arrow2;//보라색 상자의 화살표
-    ImageView arrow3;//검은색 상자의 화살표
+    HomeFragment_HorizontalRecyclerviewAdapter adapter1;//dday기준 정렬된 구독목록 리사이클러뷰
+    HomeFragment_VerticalRecyclerviewAdapter adapter2;//구독 등록순으로 등록된 구독목록 리사이클러뷰
+
     Dialog detailDialog;//커스텀 대화상자
     private Dialog pendingDialog;
     private LocalDate pendingPaidDate;
     private Dialog editDialog;
-
+    TextView more;//더보기 버튼
     Subscription nearestSubscription;//가장 결제일이 가까운 구독
     NumberFormat nf = NumberFormat.getNumberInstance(Locale.KOREA);
 
@@ -86,37 +63,21 @@ public class HomeFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.home_fragment,container,false);
         dbHelper = new DBHelper(requireContext());
-        summary = view.findViewById(R.id.summary);
-
         detailDialog = new Dialog(requireContext());
         detailDialog.setContentView(R.layout.custom_dialog);
         detailDialog.setTitle("상세 화면");
-        cd_avatar = detailDialog.findViewById(R.id.cd_avatar);
-        cd_text = detailDialog.findViewById(R.id.cd_name);
-        cd_type = detailDialog.findViewById(R.id.cd_type);
-        cd_price = detailDialog.findViewById(R.id.cd_price);
-        cd_cycle = detailDialog.findViewById(R.id.cd_cycle);
-        cd_day = detailDialog.findViewById(R.id.cd_day);
-        cd_nextpay = detailDialog.findViewById(R.id.cd_nextpay);
-        cd_pay_method = detailDialog.findViewById(R.id.cd_paymethod);
-        cd_memo = detailDialog.findViewById(R.id.cd_memo);
-        nextDday = view.findViewById(R.id.next_dday);
-        nextTitle = view.findViewById(R.id.next_name);
-        nextInfo = view.findViewById(R.id.next_info);
-        next = view.findViewById(R.id.next);
-        nextEmpty = view.findViewById(R.id.next_empty);
-        arrow1 = view.findViewById(R.id.arrow1);
-        arrow2 = view.findViewById(R.id.arrow2);
-        arrow3 = view.findViewById(R.id.arrow3);
+        ImageView arrow1 = view.findViewById(R.id.arrow1);//노란색 상자의 화살표
+        ImageView arrow2 = view.findViewById(R.id.arrow2);//보라색 상자의 화살표
+        ImageView arrow3 = view.findViewById(R.id.arrow3);//검은색 상자의 화살표
 
         List<Subscription> data = dbHelper.getAllSubscriptions();
 
-        adapter1 = new RecyclerviewAdapter1(data);
+        adapter1 = new HomeFragment_HorizontalRecyclerviewAdapter(data);
         RecyclerView recyclerView1 = view.findViewById(R.id.recyclerview1);
         recyclerView1.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
         recyclerView1.setAdapter(adapter1);
         adapter1.setmClickListener((view1, item) -> showDetailDialog(item));
-        adapter2 = new RecyclerviewAdapter2(data);
+        adapter2 = new HomeFragment_VerticalRecyclerviewAdapter(data);
         RecyclerView recyclerView2 = view.findViewById(R.id.recyclerview2);
         recyclerView2.setLayoutManager(new GridLayoutManager(requireContext(),1));
         recyclerView2.setAdapter(adapter2);
@@ -134,11 +95,7 @@ public class HomeFragment extends Fragment {
 
 
         });
-        paid = view.findViewById(R.id.paid);
-        remain = view.findViewById(R.id.remain_price);
-        total_price = view.findViewById(R.id.total_price);
-        progress = view.findViewById(R.id.progress);
-        addSub = view.findViewById(R.id.add);
+        Button addSub = view.findViewById(R.id.add);//구독 추가 버튼
         addSub.setOnClickListener(v -> {
                     ((MainActivity) requireActivity()).replaceFragment(new AddSubFragment(), "addsub");
                     RadioGroup nav = requireActivity().findViewById(R.id.nav);
@@ -175,6 +132,19 @@ public class HomeFragment extends Fragment {
     }
 
     private void refreshSubscriptions() {
+        TextView paid = requireView().findViewById(R.id.paid);//결제한 구독료
+        TextView remain = requireView().findViewById(R.id.remain_price);//남은 구독료
+        TextView total_price = requireView().findViewById(R.id.total_price);//이번 달 구독료
+        TextView summary = requireView().findViewById(R.id.summary);//상단 요약
+        ProgressBar progress = requireView().findViewById(R.id.progress);//결제한금액/총 결제금액 정도
+        TextView nextDday = requireView().findViewById(R.id.next_dday);//가장 가까운 구독의 dday
+        TextView nextTitle = requireView().findViewById(R.id.next_name);//가장 가까운 구독의 구독명
+        TextView nextInfo = requireView().findViewById(R.id.next_info);//가장 가까운 구독의 날짜와 가격
+        LinearLayout next = requireView().findViewById(R.id.next);//가장 가까운 구독
+        LinearLayout nextEmpty = requireView().findViewById(R.id.next_empty);//가까운 구독이 없을때
+        View listContainer = requireView().findViewById(R.id.rv2);
+
+
         List<Subscription> data = dbHelper.getAllSubscriptions();
         adapter1.updateData(data);
         adapter2.updateData(data);
@@ -191,7 +161,6 @@ public class HomeFragment extends Fragment {
             LocalDate date = LocalDate.parse(nearestSubscription.getBillingDay());
             nextInfo.setText(date.getMonthValue() + "월 " + date.getDayOfMonth() + "일 · " + nf.format(nearestSubscription.getAmount()) + "원");
         }
-        View listContainer = requireView().findViewById(R.id.rv2);
         boolean canExpand = listContainer.getLayoutParams().height != ViewGroup.LayoutParams.WRAP_CONTENT;
         more.setVisibility(data.size() > 3 && canExpand ? View.VISIBLE : View.GONE);
 
@@ -419,6 +388,7 @@ public class HomeFragment extends Fragment {
             editDialog = null;
         }
         detailDialog.dismiss();
+        more=null;
         dbHelper.close();
         super.onDestroyView();
     }
@@ -464,6 +434,16 @@ public class HomeFragment extends Fragment {
     }
 
     private void showDetailDialog(Subscription item) {//대화상자 보여주는 함수
+        TextView cd_avatar = detailDialog.findViewById(R.id.cd_avatar);//대화상자 내부 아이콘
+        TextView cd_text = detailDialog.findViewById(R.id.cd_name);//대화상자 내부 구독명
+        TextView cd_type = detailDialog.findViewById(R.id.cd_type);//대화상자 내부 구독 종류
+        TextView cd_price = detailDialog.findViewById(R.id.cd_price);//대화상자 내부 가격
+        TextView cd_cycle = detailDialog.findViewById(R.id.cd_cycle);//대화상자 내부 구독주기
+        TextView cd_day = detailDialog.findViewById(R.id.cd_day);//대화상자 내부 결제일
+        TextView cd_nextpay = detailDialog.findViewById(R.id.cd_nextpay);//대화상자 내부 다음 결제일
+        TextView cd_pay_method = detailDialog.findViewById(R.id.cd_paymethod);//대화상자 내부 결제 수단
+        TextView cd_memo = detailDialog.findViewById(R.id.cd_memo);//대화상자 내부 메모
+
         cd_avatar.setText(item.getName().substring(0, 1).toUpperCase(Locale.KOREA));
         cd_text.setText(item.getName());
         cd_type.setText(item.getCategory());

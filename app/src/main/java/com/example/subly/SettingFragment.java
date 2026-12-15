@@ -38,10 +38,6 @@ public class SettingFragment extends Fragment {
     private static final String PREF_NAME = "subly_settings";
     private static final String KEY_ALARM_DAYS = "alarm_days";
 
-    private TextView permissionStatusText;
-    private TextView versionText;
-    private TextView alarmDaysText;
-
     private final ActivityResultLauncher<String> smsPermission = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(),
             granted -> updateSmsPermissionButton()
@@ -60,11 +56,8 @@ public class SettingFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        permissionStatusText = view.findViewById(R.id.permissionStatusText);
-        versionText = view.findViewById(R.id.versionText);
-        alarmDaysText = view.findViewById(R.id.alarmDaysText);
-
         // 현재 버전 표시
+        TextView versionText = view.findViewById(R.id.versionText);
         versionText.setText("현재 버전: 1.0");
 
         updatePermissionStatus();
@@ -123,6 +116,7 @@ public class SettingFragment extends Fragment {
 
     // 권한 상태 표시
     private void updatePermissionStatus() {
+        TextView permissionStatusText = requireView().findViewById(R.id.permissionStatusText);
 
         if (permissionStatusText == null || !isAdded()) return;
 
@@ -234,6 +228,7 @@ public class SettingFragment extends Fragment {
     // 현재 알람 주기 표시
     private void updateAlarmDaysText() {
 
+        TextView alarmDaysText = requireView().findViewById(R.id.alarmDaysText);
         if (alarmDaysText == null || !isAdded()) return;
 
         Set<String> days = getAlarmDays();

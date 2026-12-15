@@ -216,7 +216,7 @@
                 android:nestedScrollingEnabled="false"
                 tools:itemCount="35"
                 tools:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
-                tools:listitem="@layout/item5"
+                tools:listitem="@layout/calendar_fragment_day_item"
                 tools:spanCount="7" />
         </LinearLayout>
 
@@ -250,7 +250,7 @@
             android:layout_marginTop="12dp"
             android:nestedScrollingEnabled="false"
             tools:itemCount="1"
-            tools:listitem="@layout/item6" />
+            tools:listitem="@layout/calendar_fragment_schedule_item" />
 
         <View
             android:layout_width="match_parent"

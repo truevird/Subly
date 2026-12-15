@@ -321,7 +321,7 @@
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             tools:itemCount="3"
             android:orientation="horizontal"
-            tools:listitem="@layout/item1" />
+            tools:listitem="@layout/home_fragment_horizontal_item" />
 
         <LinearLayout
             android:id="@+id/list_box"
@@ -387,7 +387,7 @@
                     android:overScrollMode="never"
                     app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                     tools:itemCount="4"
-                    tools:listitem="@layout/item2" />
+                    tools:listitem="@layout/home_fragment_vertical_item" />
             </LinearLayout>
         </LinearLayout>
 

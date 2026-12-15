@@ -17,7 +17,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.ViewHolder> {
+public class CalendarFragment_CalendarRecyclerviewAdapter extends RecyclerView.Adapter<CalendarFragment_CalendarRecyclerviewAdapter.ViewHolder> {
     private final List<LocalDate> mData = new ArrayList<>();
     private final Set<LocalDate> plannedDates = new HashSet<>();//결제예정일(도트에 사용)
     private final Set<LocalDate> historyDates = new HashSet<>();//결제기록(도트에 사용)
@@ -26,7 +26,7 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.ViewHo
     private final View.OnClickListener clickListener;
 
     // 클릭 리스너 전달
-    public CalendarAdapter(View.OnClickListener listener) {
+    public CalendarFragment_CalendarRecyclerviewAdapter(View.OnClickListener listener) {
         clickListener = listener;
     }
 
@@ -52,7 +52,7 @@ public class CalendarAdapter extends RecyclerView.Adapter<CalendarAdapter.ViewHo
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item5, parent, false);
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.calendar_fragment_day_item, parent, false);
         return new ViewHolder(view);
     }
 

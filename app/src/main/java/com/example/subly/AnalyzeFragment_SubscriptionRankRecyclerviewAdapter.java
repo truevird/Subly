@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-public class SubscriptionRankAdapter extends RecyclerView.Adapter<SubscriptionRankAdapter.RankViewHolder> {
+public class AnalyzeFragment_SubscriptionRankRecyclerviewAdapter extends RecyclerView.Adapter<AnalyzeFragment_SubscriptionRankRecyclerviewAdapter.RankViewHolder> {
 
     private static final int MAX_ITEMS = 4;
 
@@ -90,7 +90,7 @@ public class SubscriptionRankAdapter extends RecyclerView.Adapter<SubscriptionRa
     @NonNull
     @Override
     public RankViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item4, parent, false);
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.analyze_fragment_subscriptionrank_item, parent, false);
         return new RankViewHolder(view);
     }
 

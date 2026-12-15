@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class CalendarScheduleAdapter extends RecyclerView.Adapter<CalendarScheduleAdapter.ViewHolder> {
+public class CalendarFragment_CalendarScheduleRecyclerviewAdapter extends RecyclerView.Adapter<CalendarFragment_CalendarScheduleRecyclerviewAdapter.ViewHolder> {
 
     private static final int TYPE_NORMAL = 0;
     private static final int TYPE_EMPTY = 1;
@@ -108,7 +108,7 @@ public class CalendarScheduleAdapter extends RecyclerView.Adapter<CalendarSchedu
             emptyView.setTextSize(14);
             return new ViewHolder(emptyView, true);
         }
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item6, parent, false);
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.calendar_fragment_schedule_item, parent, false);
         return new ViewHolder(view, false);
     }
 

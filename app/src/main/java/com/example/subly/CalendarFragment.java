@@ -2,7 +2,6 @@
 package com.example.subly;
 
 import static com.example.subly.MainActivity.getDday;
-import static com.example.subly.MainActivity.getYearlyAmount;
 import static com.example.subly.MainActivity.isActiveSubscription;
 import static com.example.subly.MainActivity.isBillingInMonth;
 import static com.example.subly.MainActivity.setMonthNextButtonEnabled;
@@ -57,17 +56,13 @@ import java.util.concurrent.Executors;
 public class CalendarFragment extends Fragment {
 
     private DBHelper dbHelper;
-    // 화면 요소
-    private RecyclerView calendarRecyclerView;//달력을 보여줄 리사이클러뷰
-    private RecyclerView scheduleRecyclerView;//해당 일의 구독목록을 보여줄 리사이클러뷰
-    private TextView monthText;
-    private TextView selectedDateText;
-    private TextView ddayText;
-    private ImageButton prevButton;
+
+
+
     private ImageButton nextButton;
 
-    private CalendarAdapter calendarAdapter;
-    private CalendarScheduleAdapter scheduleAdapter;
+    private CalendarFragment_CalendarRecyclerviewAdapter calendarFragmentCalendarRecyclerviewAdapter;
+    private CalendarFragment_CalendarScheduleRecyclerviewAdapter scheduleAdapter;
 
     // 현재 달력 상태
     private YearMonth currentMonth = YearMonth.now();
@@ -81,11 +76,8 @@ public class CalendarFragment extends Fragment {
     // 결제 예정 및 기록 날짜
     private Set<LocalDate> plannedDates = new HashSet<>();
     private Set<LocalDate> historyDates = new HashSet<>();
-    private TextView syncCalendarButton;
-    private TextView remainAmountLabel;
-    private TextView remainAmount;
-    private TextView paidnum;
-    private TextView paynum;
+
+
 
     private static final String PREF_NAME = "SublyCalendar";
     private static final String PREF_CALENDAR_ID = "calendar_id";
@@ -107,31 +99,25 @@ public class CalendarFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-
         View view = inflater.inflate(R.layout.calendar_fragment, container, false);
-        dbHelper = new DBHelper(requireContext());
 
-        // 화면 연결
-        monthText = view.findViewById(R.id.month2);
-        selectedDateText = view.findViewById(R.id.selectedDate);
-        ddayText = view.findViewById(R.id.dday2);
-
-        prevButton = view.findViewById(R.id.prev2);
+        RecyclerView calendarRecyclerView = view.findViewById(R.id.calendarRecyclerView);//달력을 보여줄 리사이클러뷰
+        RecyclerView scheduleRecyclerView = view.findViewById(R.id.scheduleRecyclerView);//해당 일의 구독목록을 보여줄 리사이클러뷰
+        ImageButton prevButton = view.findViewById(R.id.prev2);
         nextButton = view.findViewById(R.id.next2);
-
-        calendarRecyclerView = view.findViewById(R.id.calendarRecyclerView);
-        scheduleRecyclerView = view.findViewById(R.id.scheduleRecyclerView);
+        TextView syncCalendarButton = view.findViewById(R.id.syncCalendar);
+        dbHelper = new DBHelper(requireContext());
 
 
         // 달력 어댑터 선언 및 클릭시 동작 설정
-        calendarAdapter = new CalendarAdapter(v -> {
+        calendarFragmentCalendarRecyclerviewAdapter = new CalendarFragment_CalendarRecyclerviewAdapter(v -> {
 
             // 클릭한 View에 저장된 날짜 가져오기
             LocalDate date = (LocalDate) v.getTag();
             // 선택 날짜 변경
             selectedDate = date;
             // 달력 선택 표시 갱신
-            calendarAdapter.setSelectedDate(date);
+            calendarFragmentCalendarRecyclerviewAdapter.setSelectedDate(date);
             // 선택 날짜 정보 갱신
             updateSelectedDate();
             // 해당 날짜의 결제 내역 갱신
@@ -139,10 +125,10 @@ public class CalendarFragment extends Fragment {
         });
 
         calendarRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 7));
-        calendarRecyclerView.setAdapter(calendarAdapter);
+        calendarRecyclerView.setAdapter(calendarFragmentCalendarRecyclerviewAdapter);
 
         // 결제 내역 어댑터
-        scheduleAdapter = new CalendarScheduleAdapter();
+        scheduleAdapter = new CalendarFragment_CalendarScheduleRecyclerviewAdapter();
         scheduleAdapter.setClickListener(v -> {
             Object item = v.getTag();
             if (item instanceof Subscription) {
@@ -164,7 +150,6 @@ public class CalendarFragment extends Fragment {
         prevButton.setOnClickListener(v -> moveMonth(-1));
         // 다음 달
         nextButton.setOnClickListener(v -> moveMonth(1));
-        syncCalendarButton = view.findViewById(R.id.syncCalendar);
 
         syncCalendarButton.setOnClickListener(v -> {
             boolean readGranted = ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED;
@@ -177,10 +162,6 @@ public class CalendarFragment extends Fragment {
                 calendarPermissionLauncher.launch(new String[]{Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR});
             }
         });
-        remainAmountLabel=view.findViewById(R.id.calLeftLabel);
-        remainAmount=view.findViewById(R.id.calLeft);
-        paidnum = view.findViewById(R.id.calDone);
-        paynum = view.findViewById(R.id.calPlanned);
         return view;
     }
 
@@ -188,7 +169,7 @@ public class CalendarFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        if (calendarAdapter != null) {
+        if (calendarFragmentCalendarRecyclerviewAdapter != null) {
             loadCalendarData();
         }
     }
@@ -235,6 +216,15 @@ public class CalendarFragment extends Fragment {
 
     // DB 데이터 조회 및 달력 갱신
     private void loadCalendarData() {
+        TextView monthText = requireView().findViewById(R.id.month2);//현재 년/월
+        TextView remainAmountLabel = requireView().findViewById(R.id.calLeftLabel);//n월 남은 결제
+        TextView remainAmount = requireView().findViewById(R.id.calLeft);//남은 결제 금액
+        TextView paidnum = requireView().findViewById(R.id.calDone);//결제완료 건수
+        TextView paynum = requireView().findViewById(R.id.calPlanned);//결제 예정 건수
+
+        Set<LocalDate> plannedDates = new HashSet<>();//결재 예정 표시용 해시셋
+        Set<LocalDate> historyDates = new HashSet<>();//결제 기록 표시용 해시셋
+
         int remain = 0;
         int plannednum = 0;
 
@@ -289,7 +279,7 @@ public class CalendarFragment extends Fragment {
         // 상단 월 표시
         monthText.setText(currentMonth.getYear() + "년 " + currentMonth.getMonthValue() + "월");
         // 달력 날짜 버튼 갱신
-        calendarAdapter.setCalendarData(makeCalendarDates(), plannedDates, historyDates,  selectedDate);
+        calendarFragmentCalendarRecyclerviewAdapter.setCalendarData(makeCalendarDates(), plannedDates, historyDates,  selectedDate);
         remainAmountLabel.setText(currentMonth.getMonthValue() + "월 남은 결제");
         NumberFormat nf = NumberFormat.getNumberInstance(Locale.KOREA);
         if(currentMonth.equals(now)==false){
@@ -312,6 +302,8 @@ public class CalendarFragment extends Fragment {
 
     // 선택 날짜 정보 표시
     private void updateSelectedDate() {
+        TextView selectedDateText = requireView().findViewById(R.id.selectedDate);
+        TextView ddayText = requireView().findViewById(R.id.dday2);
         selectedDateText.setText(selectedDate.format(DATE_FORMATTER));
         ddayText.setText(getDday(selectedDate));
     }
@@ -565,6 +557,7 @@ public class CalendarFragment extends Fragment {
     @Override
     public void onDestroy() {
         calendarExecutor.shutdown();
+        nextButton = null;
         super.onDestroy();
     }
 

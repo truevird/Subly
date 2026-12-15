@@ -15,19 +15,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class RecyclerviewAdapter1 extends RecyclerView.Adapter<RecyclerviewAdapter1.ViewHolder> {
+public class HomeFragment_HorizontalRecyclerviewAdapter extends RecyclerView.Adapter<HomeFragment_HorizontalRecyclerviewAdapter.ViewHolder> {
 
     private final List<Subscription> mdata = new ArrayList<>();
     private ItemClickListener clickListener;
     NumberFormat nf = NumberFormat.getNumberInstance(Locale.KOREA);
-    public RecyclerviewAdapter1(List<Subscription> subscriptions) {
+    public HomeFragment_HorizontalRecyclerviewAdapter(List<Subscription> subscriptions) {
         updateData(subscriptions);
     }
 
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item1, parent, false);
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.home_fragment_horizontal_item, parent, false);
         return new ViewHolder(view);
     }
 

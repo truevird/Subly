@@ -31,16 +31,11 @@ public class AnalyzeFragment extends Fragment {
 
     YearMonth selectedMonth = YearMonth.now();
     DBHelper dbHelper;
-    TextView monthAmount;//1달 지출액
-    TextView yearAmount;//1년 지출 예상액
-    TextView dayAmount;//하루 지출 예상액
-    TextView topSubscription;// 가장 많이 나가는 구독
-    TextView topPaymentMethod;// 가장 많이 나간 결제 수단
-    TextView monthLabel;// "n월 구독료"텍스트
-    TextView diff;//지난달보다 n월 더/덜
 
-    PaymentAdapter paymentAdapter;//결제 수단 리사이클러뷰
-    SubscriptionRankAdapter rankAdapter;//구독 목록 리사이클러뷰
+
+
+    AnalyzeFragment_PaymethodRecyclerviewAdapter analyzeFragmentPaymethodRecyclerviewAdapter;//결제 수단 리사이클러뷰
+    AnalyzeFragment_SubscriptionRankRecyclerviewAdapter rankAdapter;//구독 목록 리사이클러뷰
     NumberFormat nf = NumberFormat.getNumberInstance(Locale.KOREA);
 
     @Nullable
@@ -49,23 +44,15 @@ public class AnalyzeFragment extends Fragment {
         View view = inflater.inflate(R.layout.analyze_fragment, container, false);
         dbHelper = new DBHelper(requireContext());
 
-        monthAmount = view.findViewById(R.id.total);
-        yearAmount = view.findViewById(R.id.year);
-        dayAmount = view.findViewById(R.id.day);
-        topSubscription = view.findViewById(R.id.top);
-        topPaymentMethod = view.findViewById(R.id.pay);
-        diff = view.findViewById(R.id.diff);
-        monthLabel = view.findViewById(R.id.month_label);
-
-        paymentAdapter = new PaymentAdapter();
-        rankAdapter = new SubscriptionRankAdapter();
+        analyzeFragmentPaymethodRecyclerviewAdapter = new AnalyzeFragment_PaymethodRecyclerviewAdapter();
+        rankAdapter = new AnalyzeFragment_SubscriptionRankRecyclerviewAdapter();
 
         RecyclerView paymentList = view.findViewById(R.id.pay_list);//결제 수단 리사이클러뷰
         RecyclerView subscriptionList = view.findViewById(R.id.rank_list);//구독목록 리사이클러뷰
 
         paymentList.setNestedScrollingEnabled(false);
         subscriptionList.setNestedScrollingEnabled(false);
-        paymentList.setAdapter(paymentAdapter); //결제 수단 리사이클러뷰
+        paymentList.setAdapter(analyzeFragmentPaymethodRecyclerviewAdapter); //결제 수단 리사이클러뷰
         subscriptionList.setAdapter(rankAdapter); // 구독순위 리사이클러븊
 
         setupMonthSelector(view);
@@ -76,6 +63,8 @@ public class AnalyzeFragment extends Fragment {
 
     // 최근 6개월의 지출 금액 차트 갱신 함수
     private void updateMonthlyChart(View view, long currentTotal) {
+        TextView diff = view.findViewById(R.id.diff);// "n월 구독료"텍스트
+        TextView monthLabel = view.findViewById(R.id.month_label);//지난달보다 n월 더/덜
         View[] bars ={
                 view.findViewById(R.id.bar1),
                 view.findViewById(R.id.bar2),
@@ -198,6 +187,12 @@ public class AnalyzeFragment extends Fragment {
 
     // 선택한 월의 지출 통계 갱신
     private void updateAnalysis(View view) {
+        TextView monthAmount = view.findViewById(R.id.total);// 1달 지출액
+        TextView yearAmount = view.findViewById(R.id.year);// 1년 지출 예상액
+        TextView dayAmount = view.findViewById(R.id.day);// 하루 지출 예상액
+        TextView topSubscription = view.findViewById(R.id.top);// 가장 많이 나가는 구독
+        TextView topPaymentMethod = view.findViewById(R.id.pay);// 가장 많이 나간 결제 수단
+
         String startDate = selectedMonth.atDay(1).toString();
         String endDate = selectedMonth.plusMonths(1).atDay(1).toString();
         boolean isCurrentMonth = selectedMonth.equals(YearMonth.now());
@@ -239,9 +234,8 @@ public class AnalyzeFragment extends Fragment {
                 categoryMap.put(item.getCategory(), categoryMap.getOrDefault(item.getCategory(), 0L) + amount);
             }
 
-            paymentAdapter.setSubscriptions(dueSubscriptions, historyList);
+            analyzeFragmentPaymethodRecyclerviewAdapter.setSubscriptions(dueSubscriptions, historyList);
             rankAdapter.setSubscriptions(dueSubscriptions, historyList);
-            monthLabel.setText("이번 달 결제 예정 금액");
         } else {
             // 과거 달은 실제 결제 내역만으로
             List<PaymentHistory> historyList = dbHelper.getPaymentHistories(startDate, endDate);
@@ -251,15 +245,14 @@ public class AnalyzeFragment extends Fragment {
                 categoryMap.put(item.getCategory(), categoryMap.getOrDefault(item.getCategory(), 0L) + amount);
             }
 
-            paymentAdapter.setPaymentHistories(historyList);
+            analyzeFragmentPaymethodRecyclerviewAdapter.setPaymentHistories(historyList);
             rankAdapter.setPaymentHistories(historyList);
-            monthLabel.setText("실제 결제 금액");
         }
 
         monthAmount.setText(nf.format(monthTotal));
         updateMonthlyChart(view, monthTotal);
 
-        String topMethod = paymentAdapter.getTopPaymentMethod();
+        String topMethod = analyzeFragmentPaymethodRecyclerviewAdapter.getTopPaymentMethod();
         topPaymentMethod.setText(topMethod == null ? "데이터 없음" : topMethod);
 
         String topName = rankAdapter.getTopSubscriptionName();
@@ -401,5 +394,12 @@ public class AnalyzeFragment extends Fragment {
             ((View) names[i].getParent()).setVisibility(View.VISIBLE);
             currentProgress = endProgress;
         }
+    }
+    @Override
+    public void onDestroyView() {
+        if (dbHelper != null) {
+            dbHelper.close();
+        }
+        super.onDestroyView();
     }
 }
