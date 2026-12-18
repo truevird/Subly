@@ -47,7 +47,7 @@ public class MainActivity extends AppCompatActivity {
                     1002
             );
         }
-        AlarmScheduler.addSchedule(this);
+        AlarmReceiver.addSchedule(this);
 
         if (savedInstanceState == null) replaceFragment(new HomeFragment(), "home");
 
