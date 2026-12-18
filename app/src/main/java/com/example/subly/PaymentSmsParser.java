@@ -86,22 +86,11 @@ public final class PaymentSmsParser {
             return parseLabeledPayment(text, fields, merchant, serviceNames, receivedDate);
         }
 
-        // 카드 문자에서는 날짜 앞의 금액과 날짜 뒤의 가맹점을 구분
         String oneLine = WHITESPACE.matcher(text).replaceAll(" ").trim();
         Matcher card = CARD_APPROVAL.matcher(oneLine);
-        Matcher cardDate = DATE_TIME.matcher(oneLine);
-        if (card.find() && cardDate.find(card.end())) {
-            String beforeDate = CARD_SUMMARY.split(oneLine.substring(card.end(), cardDate.start()), 2)[0];
-            Matcher cardAmount = WON_AMOUNT.matcher(beforeDate);
-            if (cardAmount.find()) {
-                String amountText = cardAmount.group(1);
-                if (cardAmount.find()) {
-                    return null;
-                }
-                String cardMerchant = CARD_SUMMARY.split(oneLine.substring(cardDate.end()), 2)[0];
-                String serviceName = findServiceName(cardMerchant, serviceNames);
-                return payment(serviceName, amountText, parseDate(cardDate, receivedDate));
-            }
+        if (card.find()) {
+            String cardBody = oneLine.substring(card.end());
+            return parseCardPayment(text, cardBody, serviceNames, receivedDate);
         }
 
         return parseInlinePayment(text, serviceNames, receivedDate);
@@ -130,21 +119,24 @@ public final class PaymentSmsParser {
             return null;
         }
 
-        String date = firstField(fields, "결제일시", "승인일시", "이용일시", "거래일시",
-                "결제일자", "승인일자", "결제일", "승인일");
-        LocalDate paidDate = null;
-        if (date != null) {
-            Matcher dateMatcher = LABELED_DATE.matcher(date);
-            if (dateMatcher.matches()) {
-                paidDate = parseDate(dateMatcher, receivedDate);
-            }
-        }
-
         String serviceName = findServiceName(merchant, serviceNames);
         if (serviceName == null && RECURRING.matcher(text).find()) {
             serviceName = "";
         }
+
+        LocalDate paidDate = parseLabeledDate(fields, receivedDate);
         return payment(serviceName, amountMatcher.group(1), paidDate);
+    }
+
+    private static LocalDate parseLabeledDate(Map<String, String> fields, LocalDate receivedDate) {
+        String date = firstField(fields, "결제일시", "승인일시", "이용일시", "거래일시",
+                "결제일자", "승인일자", "결제일", "승인일");
+        if (date == null) {
+            return null;
+        }
+
+        Matcher dateMatcher = LABELED_DATE.matcher(date);
+        return dateMatcher.matches() ? parseDate(dateMatcher, receivedDate) : null;
     }
 
     private static String firstField(Map<String, String> fields, String... labels) {
@@ -155,6 +147,35 @@ public final class PaymentSmsParser {
             }
         }
         return null;
+    }
+
+    private static ParsedPayment parseCardPayment(
+            String text, String cardBody, String[] serviceNames, LocalDate receivedDate
+    ) {
+        Matcher cardDate = DATE_TIME.matcher(cardBody);
+        if (!cardDate.find()) {
+            return parseInlinePayment(text, serviceNames, receivedDate);
+        }
+
+        String beforeDate = removeCardSummary(cardBody.substring(0, cardDate.start()));
+        Matcher cardAmount = WON_AMOUNT.matcher(beforeDate);
+        if (!cardAmount.find()) {
+            return parseInlinePayment(text, serviceNames, receivedDate);
+        }
+
+        String amountText = cardAmount.group(1);
+        if (cardAmount.find()) {
+            return null;
+        }
+
+        String cardMerchant = removeCardSummary(cardBody.substring(cardDate.end()));
+        String serviceName = findServiceName(cardMerchant, serviceNames);
+        return payment(serviceName, amountText, parseDate(cardDate, receivedDate));
+    }
+
+    private static String removeCardSummary(String text) {
+        Matcher summary = CARD_SUMMARY.matcher(text);
+        return summary.find() ? text.substring(0, summary.start()) : text;
     }
 
     private static ParsedPayment parseInlinePayment(

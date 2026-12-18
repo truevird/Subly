@@ -15,6 +15,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
 public class SmsReceiver extends BroadcastReceiver {
+
     private static final String[] COMMON_SUBSCRIPTIONS = {
             "넷플릭스", "Netflix", "유튜브 프리미엄", "YouTube Premium", "Disney+", "디즈니+",
             "티빙", "TVING", "웨이브", "Wavve", "왓챠", "WATCHA",
@@ -44,23 +45,32 @@ public class SmsReceiver extends BroadcastReceiver {
         });
     }
 
-    private void saveCandidate(Context context, Intent intent, long receivedAt) {
+    private static String getMessageBody(Intent intent) {
         SmsMessage[] messages = Telephony.Sms.Intents.getMessagesFromIntent(intent);
         if (messages == null) {
-            return;
+            return "";
         }
 
         StringBuilder body = new StringBuilder();
         for (SmsMessage message : messages) {
-            if (message != null && message.getMessageBody() != null) {
-                body.append(message.getMessageBody());
+            String part = message == null ? null : message.getMessageBody();
+            if (part != null) {
+                body.append(part);
             }
+        }
+        return body.toString();
+    }
+
+    private static void saveCandidate(Context context, Intent intent, long receivedAt) {
+        String body = getMessageBody(intent);
+        if (body.isEmpty()) {
+            return;
         }
 
         LocalDate receivedDate = Instant.ofEpochMilli(receivedAt)
                 .atZone(ZoneId.systemDefault()).toLocalDate();
         PaymentSmsParser.ParsedPayment payment =
-                PaymentSmsParser.parse(body.toString(), COMMON_SUBSCRIPTIONS, receivedDate);
+                PaymentSmsParser.parse(body, COMMON_SUBSCRIPTIONS, receivedDate);
         if (payment == null) {
             return;
         }
